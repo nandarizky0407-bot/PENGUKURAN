@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satuan Baku Volume — Presentasi Interaktif Kelas 5</title>
+<style>
+:root{
+  --ink:#1e293b; --muted:#64748b; --primary:#2563eb; --accent:#f59e0b;
+  --ok:#10b981; --ok-bg:#ecfdf5; --bad:#ef4444; --bad-bg:#fef2f2;
+  --bg:#eef5ff; --card:#fff; --line:#dbe7f7; --shadow:0 10px 30px rgba(37,99,235,.10); --r:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:'Nunito','Segoe UI','Trebuchet MS',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+body::before,body::after{content:"";position:fixed;z-index:0;border-radius:50%;pointer-events:none}
+body::before{width:46vmax;height:46vmax;left:-16vmax;top:-16vmax;background:radial-gradient(circle at 40% 40%,rgba(37,99,235,.15),transparent 62%)}
+body::after{width:42vmax;height:42vmax;right:-14vmax;bottom:-14vmax;background:radial-gradient(circle at 60% 60%,rgba(245,158,11,.15),transparent 62%)}
+
+/* ===== Kerangka aplikasi ===== */
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px clamp(10px,2vw,22px);background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-bottom:2px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;display:flex;align-items:center;gap:8px;font-size:clamp(.9rem,2vw,1.05rem);white-space:nowrap}
+.brand .logo{font-size:1.25em}
+.top-mid{flex:1;display:flex;align-items:center;gap:10px;min-width:120px}
+.track{flex:1;height:8px;background:#dbe7f7;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#22d3ee);border-radius:99px;transition:width .35s}
+.counter{font-weight:800;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.scorechip{font-weight:800;font-size:.8rem;background:#ecfdf5;color:#047857;border:1.5px solid #a7f3d0;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.iconbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;font-family:inherit;font-size:.95rem;font-weight:800;color:var(--ink)}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary)}
+
+#deck{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(14px,3vw,36px) clamp(14px,4vw,44px) 96px;opacity:0;visibility:hidden;transform:translateX(46px);transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s;-webkit-overflow-scrolling:touch}
+.slide.prev{transform:translateX(-46px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .35s ease}
+.slide-inner{max-width:1060px;margin:0 auto}
+
+/* ===== Tipografi ===== */
+.kicker{display:inline-flex;align-items:center;gap:8px;background:var(--c,var(--primary));color:#fff;font-weight:800;font-size:clamp(.72rem,1.6vw,.85rem);padding:6px 14px;border-radius:99px;letter-spacing:.5px}
+h1.big{font-size:clamp(1.9rem,6.5vw,3.3rem);line-height:1.12;margin:.3em 0;font-weight:900}
+h2.title{font-size:clamp(1.45rem,4vw,2.15rem);margin:.4em 0 .2em;font-weight:900;line-height:1.2}
+h3{font-size:clamp(1.05rem,2.6vw,1.28rem);margin:1em 0 .4em;font-weight:900}
+p,li{line-height:1.68;font-size:clamp(.95rem,2vw,1.05rem)}
+.lead{color:#334155;font-size:clamp(1rem,2.2vw,1.12rem)}
+b{color:inherit}
+.q-text b,.lead b,h2 b{color:var(--c,var(--primary))}
+
+/* ===== Kartu ===== */
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:clamp(14px,2.5vw,24px);box-shadow:var(--shadow)}
+.card h3:first-child,.card p:first-child{margin-top:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.fact{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 15px;transition:opacity .3s,border-color .3s}
+.fact .ic{font-size:1.55em;line-height:1.2}
+.fact>div>b:first-child{display:block;margin-bottom:2px}
+.fact p,.fact{font-size:clamp(.88rem,1.9vw,.98rem);line-height:1.55}
+.note{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:13px 16px;display:flex;gap:12px;align-items:flex-start;margin:16px 0}
+.note>span{font-size:1.4em;line-height:1.3}
+.pill{display:inline-block;background:#eef2ff;border:1.5px solid #c7d2fe;color:#3730a3;border-radius:99px;padding:4px 13px;font-weight:800;font-size:.86rem;margin:3px}
+
+/* ===== Tombol ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:14px;padding:11px 20px;font-family:inherit;font-weight:900;font-size:clamp(.92rem,2vw,1rem);cursor:pointer;background:var(--c,var(--primary));color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.ghost{background:#fff;color:var(--c,var(--primary));border:2px solid var(--c,var(--primary));box-shadow:none}
+.btn.ghost:active{transform:translateY(1px)}
+.btn.small{padding:7px 14px;font-size:.86rem;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== Widget ===== */
+.widget{background:#fff;border:2.5px dashed var(--c,var(--primary));border-radius:var(--r);padding:clamp(14px,2.5vw,22px);margin:18px 0;box-shadow:var(--shadow)}
+.widget-tag{display:inline-block;background:var(--c,var(--primary));color:#fff;font-weight:900;font-size:.78rem;padding:4px 12px;border-radius:99px;margin-bottom:8px;letter-spacing:.4px}
+.scene{perspective:1000px;display:flex;justify-content:center;align-items:center;min-height:230px;padding:6px 0;touch-action:none;cursor:grab}
+.scene:active{cursor:grabbing}
+.cuboid{position:relative;transform-style:preserve-3d;transition:transform .25s ease-out}
+.face{position:absolute;left:50%;top:50%;border:2.5px solid;border-radius:6px;background-image:linear-gradient(rgba(255,255,255,.38) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(255,255,255,.38) 1.5px,transparent 1.5px)}
+.rot-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.slider-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.slider-row label{font-weight:800;min-width:118px}
+.slider-row output{font-weight:900;min-width:40px;text-align:center;background:#eef2ff;border-radius:9px;padding:3px 8px}
+input[type=range]{flex:1;min-width:150px;accent-color:var(--c,var(--primary));height:26px}
+.formula{background:#f1f5ff;border:2px solid #dbe7f7;border-radius:14px;padding:10px 16px;font-weight:900;font-size:clamp(1rem,2.6vw,1.22rem);text-align:center;line-height:1.6}
+.bigval{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900;color:var(--c,var(--primary))}
+
+/* ===== Tangga konversi ===== */
+.ladder-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;padding-bottom:4px}
+.ladder-wrap svg{width:100%;max-width:430px;height:auto;display:block;margin:0 auto}
+
+/* ===== Konverter ===== */
+.conv-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.conv-row input{width:130px;padding:10px;border:2px solid #cbd5e1;border-radius:12px;font:inherit;font-weight:800;text-align:center}
+.conv-row input:focus{outline:none;border-color:var(--c,var(--primary))}
+select{padding:10px;border:2px solid #cbd5e1;border-radius:12px;font:inherit;font-weight:800;background:#fff;color:var(--ink);max-width:170px}
+select:focus{outline:none;border-color:var(--c,var(--primary))}
+.conv-out{font-weight:900;font-size:1.08rem;background:#f0fdf4;border:2px solid #bbf7d0;padding:10px 14px;border-radius:12px}
+.conv-work{color:var(--muted);font-weight:700;margin-top:8px;font-size:.93rem;line-height:1.6}
+
+/* ===== Soal ===== */
+.qset{display:grid;gap:16px;margin-top:16px}
+.q{background:#fff;border:2px solid var(--line);border-left:8px solid var(--c,var(--primary));border-radius:16px;padding:14px clamp(12px,2vw,18px);box-shadow:var(--shadow);transition:border-color .3s}
+.q.done-ok{border-color:#a7f3d0;border-left-color:var(--ok)}
+.q.done-bad{border-color:#fecaca;border-left-color:var(--bad)}
+.q-head{display:flex;gap:12px;align-items:flex-start}
+.q-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--c,var(--primary));color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.q-text{font-weight:700;line-height:1.62;padding-top:5px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin:12px 0 2px}
+.choice{text-align:left;font-family:inherit;font-weight:700;font-size:.95rem;line-height:1.5;background:#f8faff;border:2px solid #dbe7f7;border-radius:12px;padding:10px 13px;cursor:pointer;transition:.15s;color:var(--ink)}
+.choice:hover{border-color:var(--c,var(--primary))}
+.choice.sel{border-color:var(--c,var(--primary));background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.choice.right{border-color:var(--ok);background:var(--ok-bg)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.q-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.num-in{width:min(190px,52vw);padding:10px 12px;border:2px solid #cbd5e1;border-radius:12px;font:inherit;font-weight:800;font-size:1.05rem;text-align:center}
+.num-in:focus{outline:none;border-color:var(--c,var(--primary))}
+.num-in:disabled{background:#f1f5f9}
+.unit-lab{font-weight:900;color:var(--muted);font-size:1.05rem}
+.fb{margin-top:10px;padding:11px 14px;border-radius:13px;font-weight:800;line-height:1.55;display:flex;gap:9px;align-items:flex-start}
+.fb>span{flex:0 0 auto}
+.fb.ok{background:var(--ok-bg);border:2px solid #a7f3d0;color:#065f46}
+.fb.bad{background:var(--bad-bg);border:2px solid #fecaca;color:#991b1b}
+.pemb{margin-top:10px;background:#fffbeb;border:2px solid #fde68a;border-radius:13px;padding:12px 15px}
+.pemb h4{margin:0 0 6px;font-size:.92rem;color:#92400e;letter-spacing:.4px}
+.pemb p{margin:0 0 6px;line-height:1.66;font-size:.95rem}
+.pemb p:last-child{margin-bottom:0}
+.setinfo{font-weight:800;color:var(--muted);font-size:.92rem;margin-top:6px}
+
+/* ===== Poll apersepsi ===== */
+.poll-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}
+.reveal{margin-top:12px;background:#eff6ff;border:2px solid #bfdbfe;border-radius:13px;padding:12px 15px;line-height:1.6;font-size:.95rem}
+.reveal b{color:#1d4ed8}
+
+/* ===== Tujuan ===== */
+.tujuan{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.tujuan li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:15px;padding:12px 15px;cursor:pointer;transition:.15s;font-weight:600;line-height:1.55;font-size:clamp(.92rem,2vw,1.02rem)}
+.tujuan li:hover{border-color:var(--c,var(--primary))}
+.tujuan li .t-ic{font-size:1.3em;flex:0 0 auto;line-height:1.3}
+.tujuan li .t-check{margin-left:auto;font-size:1.15em;flex:0 0 auto}
+.tujuan li.done{border-color:#a7f3d0;background:#f0fdf4}
+
+/* ===== Hasil ===== */
+.res-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.res-score{font-size:clamp(2.4rem,8vw,3.8rem);font-weight:900;color:var(--primary);line-height:1}
+.names-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.name-tag{background:#eff6ff;border:2px solid #bfdbfe;border-radius:99px;padding:5px 14px;font-weight:800;font-size:.92rem}
+.sec-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-bottom:1.5px dashed var(--line);align-items:center}
+.sec-row:last-child{border-bottom:none}
+.sec-name{font-weight:800}
+.sec-frac{font-weight:900;color:var(--muted);white-space:nowrap}
+.sec-row .bar{grid-column:1/-1;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.sec-row .bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .6s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;grid-column:1/-1}
+.chip{width:27px;height:27px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem}
+.chip.ok{background:#d1fae5;color:#065f46}
+.chip.bad{background:#fee2e2;color:#991b1b}
+.chip.skip{background:#f1f5f9;color:#94a3b8}
+
+/* ===== Refleksi ===== */
+.emoji-row{display:flex;gap:10px;flex-wrap:wrap}
+.emoji-btn{font-size:2rem;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:8px 12px;cursor:pointer;transition:.15s;line-height:1}
+.emoji-btn:hover{border-color:var(--accent)}
+.emoji-btn.sel{border-color:var(--accent);background:#fffbeb;transform:scale(1.12)}
+textarea{width:100%;min-height:84px;padding:12px;border:2px solid #cbd5e1;border-radius:14px;font:inherit;resize:vertical;background:#fff}
+textarea:focus{outline:none;border-color:var(--primary)}
+
+/* ===== Cover ===== */
+.hero{background:linear-gradient(135deg,#2563eb,#7c3aed 55%,#db2777);color:#fff;border-radius:26px;padding:clamp(22px,5vw,44px);text-align:center;box-shadow:0 18px 44px rgba(37,99,235,.28);position:relative;overflow:hidden}
+.hero .kicker{background:rgba(255,255,255,.22)}
+.seg{display:inline-flex;background:rgba(255,255,255,.2);border-radius:99px;padding:4px;gap:4px;margin:8px 0;flex-wrap:wrap;justify-content:center}
+.seg button{border:none;background:transparent;color:#fff;font-family:inherit;font-weight:900;padding:7px 16px;border-radius:99px;cursor:pointer;font-size:.95rem}
+.seg button.on{background:#fff;color:#2563eb}
+.name-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:14px auto;max-width:780px;text-align:left}
+.name-grid input{padding:13px 16px;border-radius:14px;border:2.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-family:inherit;font-weight:800;width:100%;font-size:1rem}
+.name-grid input::placeholder{color:rgba(255,255,255,.75)}
+.name-grid input:focus{outline:none;background:rgba(255,255,255,.26);border-color:#fff}
+.hero-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hchip{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.45);padding:5px 13px;border-radius:99px;font-weight:800;font-size:.85rem}
+#startBtn{background:#f59e0b;box-shadow:0 4px 0 #b45309}
+
+/* ===== Navigasi bawah ===== */
+.bottombar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px clamp(10px,2vw,22px) calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-top:2px solid var(--line)}
+.dots{flex:1;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center}
+.dot{width:9px;height:9px;border-radius:99px;background:#cbd5e1;border:none;cursor:pointer;padding:0;transition:.2s}
+.dot.on{width:24px;background:var(--primary)}
+@media(max-width:620px){.dots{display:none}.brand .txt{display:none}}
+
+/* ===== Overlay / TOC ===== */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:22px;max-width:580px;width:100%;max-height:82vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal h3{margin:0}
+.toc-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:2px solid var(--line);background:#fff;border-radius:12px;margin-bottom:8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:.95rem;color:var(--ink)}
+.toc-item:hover{border-color:var(--primary)}
+.toc-item.now{border-color:var(--primary);background:#eff6ff}
+.toc-item .n{width:30px;height:30px;border-radius:9px;background:#eff6ff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto;font-size:.85rem}
+
+/* ===== Toast ===== */
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;text-align:center;font-size:.95rem}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.slide.active .anim{animation:pop .5s both}
+.slide.active .anim.d1{animation-delay:.06s}
+.slide.active .anim.d2{animation-delay:.12s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo">📦</span><span class="txt">Satuan Baku Volume</span></div>
+    <div class="top-mid">
+      <div class="track"><div class="fill" id="progFill"></div></div>
+      <span class="counter" id="slideCount">1 / 22</span>
+    </div>
+    <span class="scorechip" id="scoreChip">✅ 0/45</span>
+    <button class="iconbtn" id="tocBtn" title="Buka daftar slide">☰ Daftar</button>
+  </header>
+  <main id="deck">
+<!-- ============ SLIDE 1: COVER ============ -->
+<section class="slide" data-title="Cover" style="--c:#2563eb">
+  <div class="slide-inner">
+    <div class="hero">
+      <div style="font-size:clamp(3rem,9vw,4.4rem);line-height:1">🧊📦</div>
+      <span class="kicker" style="margin-top:8px">MATEMATIKA • KELAS 5 SD</span>
+      <h1 class="big" style="margin:.22em 0 .12em">Satuan Baku Volume</h1>
+      <p style="font-weight:700;opacity:.93;max-width:660px;margin:0 auto;font-size:clamp(.98rem,2.2vw,1.1rem)">Mengenal kubus, menghitung volumenya, lalu memanjat tangga konversi dari km³ sampai mm³ dan kiloliter sampai mililiter 🚀</p>
+      <div class="hero-chips" style="margin:16px 0 4px">
+        <span class="hchip">📚 7 Materi</span><span class="hchip">✏️ 35 Latihan Soal</span><span class="hchip">🎫 Exit Ticket 10 Soal</span><span class="hchip">🎮 Widget Interaktif</span>
+      </div>
+      <div style="margin-top:20px">
+        <p style="font-weight:900;margin:0 0 4px;font-size:1.05rem">Ada berapa siswa yang belajar hari ini?</p>
+        <div class="seg" id="segCount">
+          <button data-n="1" type="button">1</button><button data-n="2" type="button">2</button><button data-n="3" type="button">3</button><button data-n="4" type="button" class="on">4</button>
+        </div>
+        <div class="name-grid" id="nameGrid"></div>
+        <button class="btn" id="startBtn" type="button">🚀 Mulai Belajar</button>
+        <div id="resumeBox" style="margin-top:16px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);border-radius:16px;padding:12px 16px" hidden>
+          <p style="margin:0;font-weight:800" id="resumeText">Sesi sebelumnya ditemukan.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+            <button class="btn small" id="resumeBtn" type="button" style="background:#22c55e;box-shadow:0 3px 0 #15803d">▶️ Lanjutkan</button>
+            <button class="btn small" id="freshBtn" type="button" style="background:rgba(255,255,255,.25);box-shadow:0 3px 0 rgba(0,0,0,.2)">🆕 Mulai Baru</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-weight:700;font-size:.85rem;margin-top:16px">💡 Navigasi: tombol <b>‹ ›</b> di bawah, panah keyboard, atau usap layar. Jawaban tersimpan otomatis di perangkat ini.</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2: APERSEPSI ============ -->
+<section class="slide" data-title="Apersepsi" style="--c:#7c3aed">
+  <div class="slide-inner">
+    <span class="kicker anim">🎓 APERSEPSI</span>
+    <h2 class="title anim d1">Sebelum Belajar… Coba Pikirkan Dulu! 🤔</h2>
+    <p class="lead anim d1">Hari ini Rara merayakan ulang tahunnya. Ibu menyiapkan minuman dalam dua wadah: sebuah <b>gelas tinggi</b> dan sebuah <b>mangkuk lebar</b>. Adik Rara, Bima, bersikeras gelas tinggi berisi air <b>lebih banyak</b> karena <i>"kelihatannya lebih tinggi!"</i>. Hei, tunggu dulu — benarkah begitu? Buktikan dengan menjawab dua tantangan berikut!</p>
+    <div class="grid g2">
+      <div class="card anim d1">
+        <h3>🥤 Tantangan 1 — Air Rara</h3>
+        <p>Air yang <b>sama banyak</b> dituang ke gelas tinggi dan mangkuk lebar. Menurutmu, mana yang airnya lebih banyak?</p>
+        <div class="poll-opts">
+          <button class="choice" data-poll="p1" data-v="gelas" type="button">🥛 Gelas tinggi</button>
+          <button class="choice" data-poll="p1" data-v="mangkuk" type="button">🍚 Mangkuk lebar</button>
+          <button class="choice" data-poll="p1" data-v="sama" type="button">⚖️ Sama banyak</button>
+        </div>
+        <div class="reveal" data-reveal="p1" hidden><b>Jawaban: sama banyak! ⚖️</b><br>Jumlah airnya tidak berubah, hanya <b>bentuk wadahnya</b> yang berbeda — gelas tinggi terlihat "sempit", mangkuk lebar terlihat "rendah". Sifat ini disebut <b>kekekalan volume</b>: volume cairan tetap meski wadah diganti.</div>
+      </div>
+      <div class="card anim d2">
+        <h3>📦 Tantangan 2 — Kardus Kado</h3>
+        <p>Ibu punya dua kardus: <b>Kardus A</b> berukuran 30 × 30 × 30 cm dan <b>Kardus B</b> berukuran 40 × 20 × 30 cm. Kardus mana yang muat kado-kubus lebih banyak?</p>
+        <div class="poll-opts">
+          <button class="choice" data-poll="p2" data-v="a" type="button">📦 Kardus A</button>
+          <button class="choice" data-poll="p2" data-v="b" type="button">📦 Kardus B</button>
+          <button class="choice" data-poll="p2" data-v="sama" type="button">⚖️ Sama besar</button>
+        </div>
+        <div class="reveal" data-reveal="p2" hidden><b>Jawaban: Kardus A! 🎉</b><br>Kardus A muat 30 × 30 × 30 = <b>27.000</b> kubus kado, sedangkan Kardus B hanya 40 × 20 × 30 = <b>24.000</b> kubus kado. Tinggi tidak segalanya menang — <b>isi ruang</b>lah yang menentukan. Isi ruang itulah yang disebut <b>volume</b>!</div>
+      </div>
+    </div>
+    <div class="note anim d2"><span>🔗</span><div><b>Menghubungkan pelajaran:</b> kedua tantangan tadi menyangkut <b>volume</b> — banyaknya ruang yang diisi sebuah benda. Untuk mengukurnya dengan tepat, kita butuh <b>satuan baku volume</b>. Hari ini kita mulai dari bangun paling sederhana, <b>kubus</b>, lalu memanjat tangga satuan dari km³ hingga mm³, dan berteman dengan <b>liter</b>!</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3: TUJUAN PEMBELAJARAN ============ -->
+<section class="slide" data-title="Tujuan Pembelajaran" style="--c:#0891b2">
+  <div class="slide-inner">
+    <span class="kicker anim">🎯 TUJUAN PEMBELAJARAN</span>
+    <h2 class="title anim d1">Setelah Pelajaran Ini, Kamu Bisa…</h2>
+    <p class="lead anim d1">Klik setiap tujuan untuk menandainya ✅. Di akhir pelajaran, buka lagi slide ini: berapa tujuan yang sudah kamu kuasai?</p>
+    <ul class="tujuan" id="tujuanList">
+      <li><span class="t-ic">🧊</span><span>Mengenal <b>bangun ruang kubus</b> dan menemukan contohnya pada benda di sekitar kita.</span><span class="t-check">⬜</span></li>
+      <li><span class="t-ic">📐</span><span>Mengidentifikasi elemen kubus: <b>6 sisi</b>, <b>12 rusuk</b>, dan <b>8 titik sudut</b>.</span><span class="t-check">⬜</span></li>
+      <li><span class="t-ic">💡</span><span>Memahami konsep <b>volume</b> sebagai banyaknya ruang/isi suatu benda.</span><span class="t-check">⬜</span></li>
+      <li><span class="t-ic">✖️</span><span>Menerapkan rumus volume kubus <b>V = s × s × s</b> dengan tepat.</span><span class="t-check">⬜</span></li>
+      <li><span class="t-ic">🪜</span><span>Mengonversi satuan volume kubik <b>km³ hingga mm³</b> memakai tangga konversi (turun ×1000, naik ÷1000).</span><span class="t-check">⬜</span></li>
+      <li><span class="t-ic">🤝</span><span>Menggunakan tangga konversi <b>satuan liter (kL–mL)</b> serta menghubungkannya dengan satuan kubik: <b>1 dm³ = 1 L</b> dan <b>1 cm³ = 1 mL = 1 cc</b>.</span><span class="t-check">⬜</span></li>
+    </ul>
+    <div class="note anim d2"><span>🗺️</span><div><b>Peta perjalanan hari ini:</b> M1 Kubus → M2 Elemen Kubus → M3 Konsep Volume → M4 Rumus Volume → M5 Satuan Kubik (km³–mm³) → M6 Satuan Liter (kL–mL) → M7 Hubungan L–dm³–mL–cm³ → 🎫 Exit Ticket.</div></div>
+  </div>
+</section>
+<!-- ============ SLIDE 4: M1 MATERI ============ -->
+<section class="slide" data-title="M1 • Mengenal Kubus" style="--c:#2563eb">
+  <div class="slide-inner">
+    <span class="kicker anim">🧊 MATERI 1</span>
+    <h2 class="title anim d1">Mengenal Bangun Ruang Kubus</h2>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <p class="lead anim d1">Sebelum bicara volume, kenalan dulu dengan "bintangnya": <b>kubus</b>. <b>Bangun ruang</b> adalah bangun yang memiliki <b>tiga dimensi</b> — panjang, lebar, dan tinggi — sehingga punya <b>isi atau volume</b>. Ini berbeda dengan <b>bangun datar</b> seperti persegi yang hanya punya dua dimensi dan tidak bisa menampung apa-apa.</p>
+        <p><b>Kubus</b> adalah bangun ruang yang dibatasi oleh <b>6 sisi berbentuk persegi yang sama besar</b> (kongruen). Karena panjang, lebar, dan tingginya sama, kubus terlihat simetris rapi ke semua arah. Coba bayangkan es batu: diputar ke mana pun, permukaannya selalu persegi.</p>
+        <p>Di kehidupan sehari-hari, benda berbentuk kubus banyak sekali. Mengenali bentuknya adalah langkah pertama sebelum kita menghitung isinya.</p>
+      </div>
+      <div class="grid anim d2" style="gap:10px;align-content:start">
+        <div class="fact"><span class="ic">🎲</span><div><b>Dadu</b>Papan permainan klasik: keenam sisinya persegi sama besar.</div></div>
+        <div class="fact"><span class="ic">🧩</span><div><b>Rubik</b>Mainan teka-teki yang tersusun dari puluhan kubus kecil.</div></div>
+        <div class="fact"><span class="ic">🧊</span><div><b>Es batu</b>Beku, bening, dan berbentuk kubus sempurna.</div></div>
+        <div class="fact"><span class="ic">🎁</span><div><b>Kotak kado kubus</b>Kertas pembungkusnya mudah dihitung karena sisinya rapi.</div></div>
+      </div>
+    </div>
+    <div class="widget anim d2">
+      <span class="widget-tag">🎮 PUTAR KUBUSNYA!</span>
+      <p style="margin:6px 0 4px;font-weight:700">Tekan tombol untuk memutar kubus, atau <b>seret kubus dengan jari / mouse</b>. Perhatikan: dari arah mana pun, sisi yang terlihat selalu berbentuk <b>persegi yang sama besar</b>.</p>
+      <div class="scene" id="cubeScene"><div class="cuboid" id="cube3d"></div></div>
+      <div class="rot-row">
+        <button class="btn ghost small" data-rot="y-" type="button">↺ Putar Kiri</button>
+        <button class="btn ghost small" data-rot="y+" type="button">↻ Putar Kanan</button>
+        <button class="btn ghost small" data-rot="x+" type="button">⤒ Putar Atas</button>
+        <button class="btn ghost small" data-rot="x-" type="button">⤓ Putar Bawah</button>
+        <button class="btn small" data-rot="reset" type="button">↩ Reset</button>
+      </div>
+    </div>
+    <div class="note anim d2"><span>🔍</span><div><b>Perhatikan!</b> <b>Persegi</b> adalah bangun datar (hanyalah sebuah "sisi"), sedangkan <b>kubus</b> adalah bangun ruang (benda utuh yang punya isi). Kubus sebenarnya bisa dibangun dari 6 lembar persegi yang disambung pada rusuk-rusuknya — elemen-elemen itu kita bedah di Materi 2.</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5: M1 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 1 • Kubus" style="--c:#2563eb">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 1</span>
+    <h2 class="title">Latihan: Mengenal Kubus</h2>
+    <p class="setinfo" data-setinfo="m1">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m1"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6: M2 MATERI ============ -->
+<section class="slide" data-title="M2 • Elemen Kubus" style="--c:#7c3aed">
+  <div class="slide-inner">
+    <span class="kicker anim">📐 MATERI 2</span>
+    <h2 class="title anim d1">Elemen Kubus: Rusuk, Sisi, Titik Sudut</h2>
+    <p class="lead anim d1">Setiap bangun ruang punya "bagian-bagian penyusun" yang disebut <b>elemen</b>. Pada kubus ada tiga elemen penting. Tekan tombol-tombol di bawah untuk menyorotnya satu per satu, lalu amati angkanya!</p>
+    <div class="widget anim d1">
+      <span class="widget-tag">🎮 SOROT ELEMEN KUBUS</span>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 2px">
+        <button class="btn ghost small" data-el="rusuk" type="button">▬ Rusuk</button>
+        <button class="btn ghost small" data-el="sisi" type="button">🔲 Sisi</button>
+        <button class="btn ghost small" data-el="titik" type="button">⚪ Titik Sudut</button>
+        <button class="btn ghost small" data-el="semua" type="button">✨ Semua Sekaligus</button>
+        <button class="btn small" data-el="reset" type="button">🧹 Bersihkan</button>
+      </div>
+      <div id="elemSvg" style="display:flex;justify-content:center;margin-top:8px"></div>
+      <div class="grid g3" style="margin-top:10px">
+        <div class="fact" id="elRusuk" style="opacity:.45"><span class="ic">▬</span><div><b>Rusuk — banyaknya: 12</b>Garis pertemuan <b>dua sisi</b>. Semua rusuk kubus <b>sama panjang</b>, sebut saja s.</div></div>
+        <div class="fact" id="elSisi" style="opacity:.45"><span class="ic">🔲</span><div><b>Sisi — banyaknya: 6</b>Bidang datar berbentuk <b>persegi kongruen</b> (sama besar).</div></div>
+        <div class="fact" id="elTitik" style="opacity:.45"><span class="ic">⚪</span><div><b>Titik sudut — banyaknya: 8</b>Titik pertemuan <b>tiga rusuk</b> atau lebih.</div></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card anim d2">
+        <h3 style="margin-top:0">🕵️ Cara Menghitungnya (Tanpa Hafalan Buta)</h3>
+        <p><b>Sisi (6):</b> kubus menyerupai dadu — ada sisi atas, bawah, depan, belakang, kiri, dan kanan.<br><b>Titik sudut (8):</b> 4 titik di "lantai dasar" + 4 titik di "atap".<br><b>Rusuk (12):</b> 4 rusuk dasar + 4 rusuk atap + 4 rusuk "tiang penegak".</p>
+        <p>Tips mengingat: bayangkan kubus seperti <b>rumah kecil beratap datar</b> yang lantai dan atapnya persegi!</p>
+      </div>
+      <div class="note" style="margin:0"><span>🤓</span><div><b>Tahukah kamu?</b> Ada hubungan ajaib bernama <b>rumus Euler</b>:<br><b>sisi + titik sudut − rusuk = 2</b><br>Coba hitung: 6 + 8 − 12 = <b>2</b> ✔ Hubungan ini berlaku untuk <b>semua</b> bangun ruang sisi datar — kubus, balok, hingga prisma. Matematika memang saling terhubung!</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7: M2 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 2 • Elemen" style="--c:#7c3aed">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 2</span>
+    <h2 class="title">Latihan: Elemen Kubus</h2>
+    <p class="setinfo" data-setinfo="m2">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m2"></div>
+  </div>
+</section>
+<!-- ============ SLIDE 8: M3 MATERI ============ -->
+<section class="slide" data-title="M3 • Konsep Volume" style="--c:#0d9488">
+  <div class="slide-inner">
+    <span class="kicker anim">💡 MATERI 3</span>
+    <h2 class="title anim d1">Apa Itu Volume?</h2>
+    <p class="lead anim d1"><b>Volume</b> adalah <b>banyaknya ruang yang ditempati sebuah benda</b> — atau sederhananya, <b>isi</b> bangun ruang. Ingat tantangan air Rara? Air yang sama banyak bisa "terlihat berbeda" karena wadahnya berbeda, tetapi <b>volumenya tidak berubah</b>.</p>
+    <p>Untuk mengukur volume, kita bisa "mengisi" bangun ruang dengan <b>kubus satuan</b> — kubus kecil berukuran sama. Banyaknya kubus satuan yang muat itulah <b>volumenya</b>. Karena itu kubus satuan dijadikan "alat ukur alami" untuk volume, sama seperti balok satuan untuk panjang.</p>
+    <div class="widget anim d1">
+      <span class="widget-tag">🎮 RAKIT BANGUN DARI KUBUS SATUAN</span>
+      <p style="margin:6px 0 4px;font-weight:700">Geser ketiga slider untuk merakit bangun dari kubus satuan. Amati bagaimana jumlah kubus (volume) berubah!</p>
+      <div class="scene" id="buildScene"><div class="cuboid" id="build3d"></div></div>
+      <div class="slider-row"><label for="slP">Panjang (p)</label><input type="range" id="slP" min="1" max="6" value="3"><output id="outP">3</output></div>
+      <div class="slider-row"><label for="slL">Lebar (l)</label><input type="range" id="slL" min="1" max="4" value="2"><output id="outL">2</output></div>
+      <div class="slider-row"><label for="slT">Tinggi (t)</label><input type="range" id="slT" min="1" max="4" value="2"><output id="outT">2</output></div>
+      <div class="formula">Volume = p × l × t = <span id="buildCalc">3 × 2 × 2</span> = <span class="bigval" id="buildVal">12</span> kubus satuan</div>
+      <p class="conv-work" id="buildLayers">Tersusun dari 2 lapisan; setiap lapisan berisi 3 × 2 = 6 kubus → total 2 × 6 = 12 kubus satuan.</p>
+    </div>
+    <div class="grid g3 anim d2">
+      <div class="fact"><span class="ic">📏</span><div><b>Panjang</b>Diukur dengan balok satuan (cm, m).</div></div>
+      <div class="fact"><span class="ic">🖼️</span><div><b>Luas</b>Diukur dengan persegi satuan (cm², m²).</div></div>
+      <div class="fact"><span class="ic">📦</span><div><b>Volume</b>Diukur dengan <b>kubus satuan</b> (cm³, m³).</div></div>
+    </div>
+    <div class="note anim d2"><span>🧃</span><div><b>Tahukah kamu?</b> Menuang jus dari kotak ke gelas tidak mengubah volume jusnya — bentuk wadah berubah, <b>isi ruangnya tetap</b>. Inilah bedanya volume dengan "kelihatannya".</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9: M3 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 3 • Konsep" style="--c:#0d9488">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 3</span>
+    <h2 class="title">Latihan: Konsep Volume</h2>
+    <p class="setinfo" data-setinfo="m3">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m3"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10: M4 MATERI ============ -->
+<section class="slide" data-title="M4 • Volume Kubus" style="--c:#ea580c">
+  <div class="slide-inner">
+    <span class="kicker anim">✖️ MATERI 4</span>
+    <h2 class="title anim d1">Cara Mencari Volume Kubus</h2>
+    <p class="lead anim d1">Di Materi 3 kita menghitung volume bangun dengan <b>p × l × t</b>. Nah, pada kubus ketiganya <b>sama panjang</b>, semuanya disebut <b>sisi (s)</b>. Maka rumusnya menjadi:</p>
+    <div class="formula anim d1" style="font-size:clamp(1.3rem,3.5vw,1.8rem)">V = p × l × t &nbsp;→&nbsp; V = s × s × s &nbsp;=&nbsp; s³</div>
+    <p class="anim d1">Contoh: sebuah dadu memiliki rusuk (sisi) sepanjang 3 cm. Volumenya = 3 × 3 × 3 = <b>27 cm³</b>. Artinya, dadu itu setara dengan 27 kubus satuan berukuran 1 cm³!</p>
+    <div class="widget anim d2">
+      <span class="widget-tag">🎮 MESIN HITUNG VOLUME KUBUS</span>
+      <div class="scene" id="calcScene"><div class="cuboid" id="calc3d"></div></div>
+      <div class="slider-row"><label for="slS">Sisi (s)</label><input type="range" id="slS" min="1" max="10" value="4"><output id="outS">4</output> <span class="unit-lab">cm</span></div>
+      <div class="formula" id="calcFormula">V = s × s × s = 4 × 4 × 4 = <b>64 cm³</b></div>
+      <p class="conv-work" id="calcNote">Dua kali sisi menjadi dua kali → volume menjadi 2 × 2 × 2 = 8 kali lipat. Wow! 🤯</p>
+    </div>
+    <div class="grid g2 anim d2">
+      <div class="card"><h3 style="margin-top:0">🪜 Langkah Menghitung</h3>
+        <p><b>1.</b> Tulis yang diketahui (panjang rusuk s).<br><b>2.</b> Tulis rumus: V = s × s × s.<br><b>3.</b> Masukkan angka, kalikan bertahap: s × s dulu, lalu hasilnya × s lagi.<br><b>4.</b> Jangan lupa menulis <b>satuannya</b>: satuan panjang diberi "kubik" → cm³, dm³, m³.</p></div>
+      <div class="note" style="margin:0"><span>⚠️</span><div><b>Hati-hati!</b> Kesalahan paling sering: menghitung <b>3 × s</b> (itu keliling rusuk!) atau <b>s × s</b> (itu luas sisi!). Volume harus <b>tiga kali</b> mengalikan: s × s × s.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11: M4 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 4 • Rumus" style="--c:#ea580c">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 4</span>
+    <h2 class="title">Latihan: Volume Kubus</h2>
+    <p class="setinfo" data-setinfo="m4">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m4"></div>
+  </div>
+</section>
+<!-- ============ SLIDE 12: M5 MATERI ============ -->
+<section class="slide" data-title="M5 • Satuan Kubik" style="--c:#4f46e5">
+  <div class="slide-inner">
+    <span class="kicker anim">🪜 MATERI 5</span>
+    <h2 class="title anim d1">Satuan Volume Kubus: km³ hingga mm³</h2>
+    <p class="lead anim d1">Kubus satuan bisa berbagai ukuran: rusuk 1 mm → satuan <b>mm³</b>, rusuk 1 cm → <b>cm³</b>, rusuk 1 m → <b>m³</b>, sampai rusuk 1 km → <b>km³</b> (cukup untuk memuat seluruh gedung!). Satuannya tersusun menjadi <b>tangga konversi</b>.</p>
+    <div class="grid g2" style="align-items:start">
+      <div class="widget anim d1" style="margin:10px 0">
+        <span class="widget-tag">🪜 TANGGA SATUAN KUBIK</span>
+        <p style="margin:4px 0;font-weight:700">Klik salah satu anak tangga untuk menyorotnya.</p>
+        <div class="ladder-wrap" id="ladderKubik"></div>
+      </div>
+      <div>
+        <div class="card anim d2" style="margin-bottom:14px">
+          <h3 style="margin-top:0">📏 Aturan Mainnya</h3>
+          <p>Tiap <b>satu anak tangga turun</b> → dikali <b>1000</b> (×1000).<br>Tiap <b>satu anak tangga naik</b> → dibagi <b>1000</b> (÷1000).</p>
+          <p>Mengapa 1000, bukan 10? Karena volume adalah ukuran <b>tiga dimensi</b>: 1 dm = 10 cm, sehingga 1 dm³ = 10 × 10 × 10 = <b>1.000 cm³</b>. Bandingkan dengan luas (×100 per anak tangga) dan panjang (×10)!</p>
+        </div>
+        <div class="widget anim d2" style="margin:0">
+          <span class="widget-tag">🎮 KONVERTER SATUAN KUBIK</span>
+          <div class="conv-row">
+            <input type="text" id="convKubikVal" inputmode="decimal" placeholder="angka…" aria-label="nilai">
+            <select id="convKubikFrom" aria-label="satuan asal"></select>
+            <span style="font-weight:900">=</span>
+            <span class="conv-out" id="convKubikOut">…</span>
+            <select id="convKubikTo" aria-label="satuan tujuan"></select>
+          </div>
+          <p class="conv-work" id="convKubikWork">Isi angka lalu pilih satuan asal dan tujuan.</p>
+        </div>
+      </div>
+    </div>
+    <div class="note anim d2"><span>🏗️</span><div><b>Contoh nyata:</b> volume air waduk ditulis dalam <b>m³</b> (bisa jutaan hingga miliaran m³!), volume ruang kelas dalam <b>m³</b>, volume kotak pensil dalam <b>dm³</b>, dan volume kotak korek api dalam <b>cm³</b>.</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13: M5 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 5 • Satuan Kubik" style="--c:#4f46e5">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 5</span>
+    <h2 class="title">Latihan: Satuan Kubik</h2>
+    <p class="setinfo" data-setinfo="m5">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m5"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14: M6 MATERI ============ -->
+<section class="slide" data-title="M6 • Liter & Tangga kL–mL" style="--c:#16a34a">
+  <div class="slide-inner">
+    <span class="kicker anim">🥤 MATERI 6</span>
+    <h2 class="title anim d1">Satuan Internasional Volume: Liter &amp; Tangga kL–mL</h2>
+    <p class="lead anim d1">Selain satuan kubik, dunia mengenal <b>liter (L)</b> sebagai satuan baku volume — lazim untuk <b>cairan</b>: air minum, bensin, susu, obat. Tangga satuannya mirip tangga panjang, tetapi setiap anak tangga bernilai <b>×10</b>.</p>
+    <div class="grid g2" style="align-items:start">
+      <div class="widget anim d1" style="margin:10px 0">
+        <span class="widget-tag">🪜 TANGGA SATUAN LITER</span>
+        <p style="margin:4px 0;font-weight:700">Turun ×10, naik ÷10 — dari kiloliter (kL) hingga mililiter (mL).</p>
+        <div class="ladder-wrap" id="ladderLiter"></div>
+      </div>
+      <div>
+        <div class="card anim d2" style="margin-bottom:14px">
+          <h3 style="margin-top:0">🧴 Di Mana Kita Menemukannya?</h3>
+          <p><b>kL</b> — tangki air dan truk tangki (1 kL = 1.000 L).<br><b>L</b> — botol air minum galon (19 L), bensin di SPBU.<br><b>mL</b> — obat sirup (label: 5 mL), kaleng kecil, botol bayi.<br><b>dL / cL / daL / hL</b> — jarang di kemasan, tetapi sering muncul di soal 😉.</p>
+        </div>
+        <div class="widget anim d2" style="margin:0">
+          <span class="widget-tag">🎮 KONVERTER SATUAN LITER</span>
+          <div class="conv-row">
+            <input type="text" id="convLiterVal" inputmode="decimal" placeholder="angka…" aria-label="nilai">
+            <select id="convLiterFrom" aria-label="satuan asal"></select>
+            <span style="font-weight:900">=</span>
+            <span class="conv-out" id="convLiterOut">…</span>
+            <select id="convLiterTo" aria-label="satuan tujuan"></select>
+          </div>
+          <p class="conv-work" id="convLiterWork">Isi angka lalu pilih satuan asal dan tujuan.</p>
+        </div>
+      </div>
+    </div>
+    <div class="note anim d2"><span>🧠</span><div><b>Jangan tertukar!</b> Tangga <b>satuan kubik</b> melompat <b>×1000</b> per anak tangga, tetapi tangga <b>satuan liter</b> hanya <b>×10</b> per anak tangga. Cek dulu jenis tangganya sebelum menghitung!</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15: M6 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 6 • Liter" style="--c:#16a34a">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 6</span>
+    <h2 class="title">Latihan: Satuan Liter</h2>
+    <p class="setinfo" data-setinfo="m6">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m6"></div>
+  </div>
+</section>
+<!-- ============ SLIDE 16: M7 MATERI ============ -->
+<section class="slide" data-title="M7 • Hubungan dm³–L & cm³–mL" style="--c:#db2777">
+  <div class="slide-inner">
+    <span class="kicker anim">🤝 MATERI 7</span>
+    <h2 class="title anim d1">Menjembatani Dua Dunia: dm³ ↔ Liter, cm³ ↔ mL ↔ cc</h2>
+    <p class="lead anim d1">Kedua keluarga satuan ternyata <b>saudara kandung</b>! Ambil kubus berrusuk 1 dm (10 cm): volumenya 1 × 1 × 1 = <b>1 dm³</b>. Kubus itu tepat muat <b>1 liter</b> air. Maka: <b>1 dm³ = 1 L</b> — dua nama untuk ukuran yang sama.</p>
+    <div class="grid g3 anim d1">
+      <div class="card" style="text-align:center"><div style="font-size:2rem">📦</div><h3 style="margin:.2em 0">1 dm³</h3><p style="margin:0;font-weight:800;color:#db2777">= 1 L (satu liter)</p><p style="font-size:.9rem;margin-top:6px">Rusuk 10 cm × 10 cm × 10 cm</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:2rem">🧊</div><h3 style="margin:.2em 0">1 cm³</h3><p style="margin:0;font-weight:800;color:#db2777">= 1 mL = 1 cc</p><p style="font-size:.9rem;margin-top:6px">Rusuk 1 cm — setara 1000 mm³</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:2rem">🏊</div><h3 style="margin:.2em 0">1 m³</h3><p style="margin:0;font-weight:800;color:#db2777">= 1.000 L</p><p style="font-size:.9rem;margin-top:6px">Rusuk 1 m — kolam kecil!</p></div>
+    </div>
+    <p class="anim d2">Bagaimana dengan <b>cc</b>? cc = <i>cubic centimeter</i> = cm³ = mL. Istilah cc sering dipakai di dunia <b>medis</b> (suntikan 5 cc = 5 mL) dan <b>otomotif</b> (mesin motor 150 cc = 150 cm³ ruang silinder). Tiga nama, satu ukuran!</p>
+    <div class="widget anim d2">
+      <span class="widget-tag">🎮 LABORATORIUM KUBUS AIR</span>
+      <p style="margin:6px 0 4px;font-weight:700">Geser panjang rusuk (cm) dan lihat volume kubus dalam <b>tiga bahasa satuan sekaligus</b>. Perhatikan apa yang terjadi saat s = 10 cm!</p>
+      <div class="scene" id="hubScene"><div class="cuboid" id="hub3d"></div></div>
+      <div class="slider-row"><label for="slHub">Rusuk (s)</label><input type="range" id="slHub" min="1" max="20" value="5"><output id="outHub">5</output> <span class="unit-lab">cm</span></div>
+      <div class="formula" id="hubFormula">V = 5 × 5 × 5 = <b>125 cm³ = 125 mL = 0,125 L</b></div>
+      <p class="conv-work" id="hubNote">Rumus jembatan: 1 cm³ = 1 mL, dan 1.000 mL = 1 L.</p>
+    </div>
+    <div class="note anim d2"><span>💡</span><div><b>Kenapa perlu "jembatan"?</b> Soal cerita sering mencampur satuan: akuarium ditulis <b>dm³</b>, airnya diukur <b>liter</b>, obatnya <b>mL</b> atau <b>cc</b>. Dengan menguasai hubungan ini, kamu bisa menerjemahkan semua soal ke satu satuan, lalu menghitungnya dengan tenang.</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 17: M7 LATIHAN ============ -->
+<section class="slide" data-title="Latihan 7 • Hubungan" style="--c:#db2777">
+  <div class="slide-inner">
+    <span class="kicker">✏️ LATIHAN 7</span>
+    <h2 class="title">Latihan: Hubungan Satuan Volume</h2>
+    <p class="setinfo" data-setinfo="m7">Terjawab 0/5 • Benar 0</p>
+    <div class="qset" data-set="m7"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 18: EXIT TICKET ============ -->
+<section class="slide" data-title="Exit Ticket • 10 Soal" style="--c:#dc2626">
+  <div class="slide-inner">
+    <span class="kicker anim">🎫 EXIT TICKET</span>
+    <h2 class="title anim d1">Exit Ticket: 10 Soal Cerita Konversi</h2>
+    <div class="card anim d1" style="margin-bottom:16px">
+      <p style="margin:0"><b>Aturan main:</b> 10 soal cerita tentang konversi satuan volume. Bacalah pelan-pelan, garis bawahi <b>angka dan satuannya</b>, gunakan tangga konversi (kubik ×1000, liter ×10), lalu tulis jawabanmu lengkap dengan satuannya. Klik <b>Cek Jawaban</b> pada setiap soal untuk melihat hasil dan pembahasannya. Kerjakan sendiri dulu sebelum melihat pembahasan ya! 💪</p>
+    </div>
+    <p class="setinfo" data-setinfo="exit">Terjawab 0/10 • Benar 0</p>
+    <div class="qset" data-set="exit"></div>
+  </div>
+</section>
+<!-- ============ SLIDE 19: HASIL PENGERJAAN ============ -->
+<section class="slide" data-title="Hasil Pengerjaan" style="--c:#0284c7">
+  <div class="slide-inner">
+    <span class="kicker anim">📊 HASIL PENGERJAAN</span>
+    <h2 class="title anim d1">Laporan Belajar Kalian</h2>
+    <div class="card anim d1" id="resNames" style="margin-bottom:14px">
+      <h3 style="margin-top:0">👧👦 Siswa:</h3>
+      <div class="names-row" id="namesRow"></div>
+    </div>
+    <div class="card anim d2" style="margin-bottom:14px">
+      <div class="res-hero">
+        <div class="res-score" id="resTotal">0/45</div>
+        <div>
+          <h3 style="margin:.1em 0">Jawaban Benar</h3>
+          <p style="margin:0" id="resPct">Ketuk "Lihat Hasil" setelah mengerjakan soal.</p>
+          <p style="margin:4px 0 0;font-weight:800" id="resTier"></p>
+        </div>
+      </div>
+    </div>
+    <div class="card anim d2" id="resSections">
+      <h3 style="margin-top:0">📈 Per Bagian Materi</h3>
+      <div id="secList"></div>
+    </div>
+    <div class="card anim d2" style="margin-top:14px">
+      <h3 style="margin-top:0"> Recap Jawaban (✓ benar • ✗ salah • – belum)</h3>
+      <div id="recapList"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn" id="refreshRes" type="button">🔄 Lihat / Perbarui Hasil</button>
+      <button class="btn ghost" id="resetAll" type="button" style="color:#dc2626;border-color:#dc2626">🗑️ Hapus Semua Jawaban &amp; Mulai Ulang</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 20: KESIMPULAN ============ -->
+<section class="slide" data-title="Kesimpulan" style="--c:#1d4ed8">
+  <div class="slide-inner">
+    <span class="kicker anim">🏁 KESIMPULAN</span>
+    <h2 class="title anim d1">Hal-Hal Penting Hari Ini</h2>
+    <div class="keyband anim d1">V(kubus) = s × s × s &nbsp;•&nbsp; satuan kubik: turun ×1000, naik ÷1000 &nbsp;•&nbsp; liter: turun ×10, naik ÷10 &nbsp;•&nbsp; 1 dm³ = 1 L, 1 cm³ = 1 mL = 1 cc</div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card anim d1"><h3 style="margin-top:0">🧊 Tentang Kubus</h3><p>Kubus adalah bangun ruang dengan <b>6 sisi persegi</b> yang sama besar, <b>12 rusuk</b> sama panjang, dan <b>8 titik sudut</b> (6 + 8 − 12 = 2, sesuai rumus Euler). Volume kubus dihitung dengan <b>V = s × s × s</b>, diawali menghitung bertahap lalu menulis satuan kubik.</p></div>
+      <div class="card anim d1"><h3 style="margin-top:0">📦 Tentang Volume</h3><p><b>Volume</b> adalah banyaknya ruang yang ditempati benda. Ukurannya dapat dihitung dengan <b>kubus satuan</b> (mm³, cm³, dm³, m³, dam³, hm³, km³). Volume cairan tidak berubah meski wadahnya diganti — kekekalan volume.</p></div>
+      <div class="card anim d2"><h3 style="margin-top:0">🪜 Tentang Tangga Konversi</h3><p><b>Satuan kubik</b> (km³→mm³): setiap anak tangga <b>×1000 turun, ÷1000 naik</b>, karena volume tiga dimensi. <b>Satuan liter</b> (kL→mL): setiap anak tangga <b>×10 turun, ÷10 naik</b>. Selalu cek dulu: ini tangga kubik atau tangga liter?</p></div>
+      <div class="card anim d2"><h3 style="margin-top:0">🤝 Jembatan Dua Satuan</h3><p>Gunakan "kamus" ini saat soal mencampur satuan: <b>1 dm³ = 1 L</b>, <b>1 cm³ = 1 mL = 1 cc</b>, dan <b>1 m³ = 1.000 L</b>. Contoh praktis: suntikan 5 cc = 5 mL; akuarium 45 dm³ berisi 45 L air.</p></div>
+    </div>
+    <div class="note anim d2"><span>🎯</span><div><b>Kembali ke tujuan:</b> buka slide <b>Tujuan Pembelajaran</b> dan centang mana yang kini sudah kamu kuasai. Belum semua? Tidak apa-apa — latihan membuat mahir!</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 21: REFLEKSI ============ -->
+<section class="slide" data-title="Refleksi" style="--c:#9333ea">
+  <div class="slide-inner">
+    <span class="kicker anim">🪞 REFLEKSI</span>
+    <h2 class="title anim d1">Bagaimana Perasaanmu Hari Ini?</h2>
+    <p class="lead anim d1">Refleksi membantu otak mengunci pelajaran. Jawab dengan jujur — tidak ada jawaban yang salah!</p>
+    <div class="card anim d1" style="margin-bottom:14px">
+      <h3 style="margin-top:0">1️⃣ Pilih satu emoji yang paling menggambarkan perasaanmu:</h3>
+      <div class="emoji-row" id="moodRow">
+        <button class="emoji-btn" data-mood="🤩" title="Super paham!" type="button">🤩</button>
+        <button class="emoji-btn" data-mood="🙂" title="Cukup paham" type="button">🙂</button>
+        <button class="emoji-btn" data-mood="😐" title="Masih ragu-ragu" type="button">😐</button>
+        <button class="emoji-btn" data-mood="😕" title="Masih bingung" type="button">😕</button>
+      </div>
+      <p class="setinfo" id="moodInfo">Belum memilih.</p>
+    </div>
+    <div class="card anim d2">
+      <h3 style="margin-top:0">2️⃣ Tulis jawabanmu:</h3>
+      <p style="margin:6px 0 4px"><b>a) Bagian mana yang paling kamu sukai atau paling kamu pahami?</b></p>
+      <textarea id="refA" placeholder="Contoh: Saya suka memutar kubus 3D dan laboratorium kubus air…"></textarea>
+      <p style="margin:12px 0 4px"><b>b) Bagian mana yang masih sulit atau membingungkan? Apa yang akan kamu lakukan untuk mengatasinya?</b></p>
+      <textarea id="refB" placeholder="Contoh: Saya masih sering tertukar tangga kubik (×1000) dan tangga liter (×10)…"></textarea>
+      <div style="margin-top:12px"><button class="btn" id="refSave" type="button">💾 Simpan Refleksi</button></div>
+      <p class="setinfo" id="refInfo"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 22: PENUTUP ============ -->
+<section class="slide" data-title="Thank You!" style="--c:#f59e0b">
+  <div class="slide-inner">
+    <div class="hero" style="text-align:center">
+      <div style="font-size:clamp(3rem,9vw,4.4rem);line-height:1;animation:pop .6s both">🎉🎉🎉</div>
+      <h1 class="big" style="margin:.2em 0 .1em">Thank You for Today!</h1>
+      <p style="font-weight:800;font-size:clamp(1rem,2.4vw,1.2rem);margin:.2em 0">Terima kasih sudah belajar sungguh-sungguh, <span id="thanksNames">teman hebat</span>! 🌟</p>
+      <p style="opacity:.9;font-weight:600;max-width:640px;margin:8px auto">Hari ini kalian mengenal kubus, menjumlah rusuk dan sisi, menghitung volume, memanjat tangga km³–mm³ dan kL–mL, serta menjembatani dm³–L dan cm³–mL–cc. Teruslah berlatih, karena matematika tumbuh kuat lewat latihan! 💪</p>
+      <div class="hero-chips" style="margin-top:14px">
+        <span class="hchip">📦 Satuan Baku Volume</span><span class="hchip">🧊 Kelas 5 SD</span><span class="hchip" id="thanksScore">✅ 0/45</span>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="replayBtn" type="button" style="background:#22c55e;box-shadow:0 4px 0 #15803d">🔁 Ulangi Pelajaran dari Awal</button>
+        <button class="btn" id="toResultBtn" type="button" style="background:#fff;color:#db2777;box-shadow:0 4px 0 rgba(0,0,0,.2)">📊 Lihat Hasil Karya Kalian</button>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-weight:700;font-size:.85rem;margin-top:16px">Dibuat untuk pembelajaran matematika kelas 5 • materi satuan baku volume 📦</p>
+  </div>
+</section>
+</main>
+<nav class="bottombar">
+  <button class="btn ghost" id="prevBtn" type="button">‹ Kembali</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="btn" id="nextBtn" type="button">Lanjut ›</button>
+</nav>
+<div class="overlay" id="tocOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>🗂️ Daftar Slide</h3><button class="iconbtn" id="tocClose" type="button">✕ Tutup</button></div>
+    <div id="tocList" style="margin-top:12px"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div><!-- /#app -->
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   BANK SOAL — 45 soal (7 materi × 5 + exit ticket 10)
+   type 'mc'  : pilihan ganda (ans = index jawaban benar)
+   type 'num' : isian angka (ans = nilai benar, unit = satuan)
+   ============================================================ */
+const QBANK = {
+m1:[
+ {id:'m1-1',type:'mc',q:'Perhatikan benda-benda berikut: <b>dadu, Rubik, bola, kotak kado berbentuk kubus</b>. Benda yang <b>BUKAN</b> berbentuk kubus adalah…',
+  choices:['Dadu','Rubik','Bola','Kotak kado berbentuk kubus'],ans:2,
+  pemb:['Bola merupakan benda <b>bulat</b> (berbentuk bola), bukan kubus.','Ciri kubus: dibatasi <b>6 sisi berbentuk persegi yang sama besar</b>. Bola tidak punya sisi datar sama sekali, permukaannya melengkung.']},
+ {id:'m1-2',type:'mc',q:'Bangun ruang yang dibatasi oleh <b>6 sisi berbentuk persegi yang sama besar</b> disebut…',
+  choices:['Bola','Kubus','Kerucut','Tabung'],ans:1,
+  pemb:['Definisi kubus: bangun ruang yang semua sisinya <b>persegi kongruen</b> (sama besar).','Bola permukaannya melengkung; kerucut punya alas lingkaran dan puncak; tabung punya dua alas lingkaran. Ketiganya bukan kubus.']},
+ {id:'m1-3',type:'mc',q:'Pernyataan yang <b>benar</b> tentang kubus adalah…',
+  choices:['Kubus adalah bangun datar yang hanya punya panjang dan lebar','Kubus adalah bangun ruang yang punya panjang, lebar, dan tinggi','Kubus tidak memiliki sisi','Kubus hanya bisa dilihat dari satu sisi'],ans:1,
+  pemb:['Kubus adalah <b>bangun ruang tiga dimensi</b>: punya panjang, lebar, dan tinggi (yang nilainya sama).','Bangun datar seperti persegi hanya punya 2 dimensi. Kubus punya 6 sisi dan bisa dilihat dari segala arah.']},
+ {id:'m1-4',type:'mc',q:'Berikut ini yang merupakan contoh benda berbentuk <b>kubus</b> adalah…',
+  choices:['Gelas air','Kaleng susu','Dadu','Piring'],ans:2,
+  pemb:['<b>Dadu</b> berbentuk kubus: 6 sisi persegi sama besar.','Gelas dan kaleng susu lazimnya berbentuk <b>tabung</b>, sedangkan piring adalah benda datar.']},
+ {id:'m1-5',type:'mc',q:'Persegi : bangun datar = kubus : …',
+  choices:['Garis','Titik sudut','Bangun ruang','Rusuk'],ans:2,
+  pemb:['Ini soal analogi (hubungan). Persegi adalah bangun <b>datar</b>; padanannya dalam dunia tiga dimensi adalah kubus, yang berbentuk <b>bangun ruang</b>.','Rusuk dan titik sudut hanyalah elemen (bagian) kubus, bukan kategori bangunnya.']}
+],
+m2:[
+ {id:'m2-1',type:'mc',q:'Jumlah <b>rusuk</b> pada kubus adalah…',
+  choices:['8','10','12','14'],ans:2,
+  pemb:['Kubus punya <b>12 rusuk</b>: 4 rusuk di bagian dasar + 4 rusuk di bagian atas + 4 rusuk tegak ("tiang").','Semua rusuk kubus sama panjang. Ingat juga rumus Euler: 6 (sisi) + 8 (titik sudut) − 12 (rusuk) = 2 ✔']},
+ {id:'m2-2',type:'mc',q:'Jumlah <b>sisi</b> pada kubus adalah…',
+  choices:['4','6','8','12'],ans:1,
+  pemb:['Kubus punya <b>6 sisi</b>: atas, bawah, depan, belakang, kiri, kanan — semuanya persegi sama besar.']},
+ {id:'m2-3',type:'mc',q:'Jumlah <b>titik sudut</b> pada kubus adalah…',
+  choices:['6','7','8','12'],ans:2,
+  pemb:['Titik sudut kubus ada <b>8</b>: 4 titik pada "lantai" + 4 titik pada "atap".','Di setiap titik sudut kubus bertemu <b>3 rusuk</b>.']},
+ {id:'m2-4',type:'num',q:'Panjang setiap rusuk sebuah kubus adalah <b>5 cm</b>. Jumlah panjang <b>seluruh rusuknya</b> adalah…',
+  ans:60,unit:'cm',
+  pemb:['Kubus punya <b>12 rusuk</b> yang sama panjang.','Jumlah panjang rusuk = 12 × 5 = <b>60 cm</b>.']},
+ {id:'m2-5',type:'mc',q:'Garis pertemuan antara <b>dua sisi</b> pada kubus disebut…',
+  choices:['Rusuk','Sisi','Titik sudut','Bidang'],ans:0,
+  pemb:['Perpotongan dua sisi membentuk garis yang disebut <b>rusuk</b>.','Sisi adalah bidangnya, titik sudut adalah pertemuan rusuknya.']}
+],
+m3:[
+ {id:'m3-1',type:'mc',q:'Yang dimaksud dengan <b>volume</b> adalah…',
+  choices:['Panjang rusuk bangun ruang','Banyaknya ruang yang ditempati sebuah benda','Jumlah sisi bangun ruang','Keliling bangun datar'],ans:1,
+  pemb:['<b>Volume = banyaknya ruang yang ditempati benda</b> (isi bangun ruang).','Satuannya selalu "kubik": mm³, cm³, dm³, m³, dst.']},
+ {id:'m3-2',type:'mc',q:'Untuk mengukur volume sebuah kotak, kotak diisi penuh dengan…',
+  choices:['Balok satuan','Kubus satuan','Lingkaran satuan','Garis satuan'],ans:1,
+  pemb:['Volume diukur dengan <b>kubus satuan</b>: banyaknya kubus satuan yang muat = volume kotak.','Panjang diukur balok/garis satuan, luas diukur persegi satuan, volume diukur kubus satuan.']},
+ {id:'m3-3',type:'num',q:'Sebuah kotak terisi <b>penuh</b> kubus satuan dengan susunan 3 × 2 × 2 (panjang × lebar × tinggi). Banyak kubus satuan di dalam kotak adalah…',
+  ans:12,unit:'kubus satuan',
+  pemb:['Hitung satu lapis dulu: 3 × 2 = 6 kubus.','Ada 2 lapisan: 2 × 6 = <b>12 kubus satuan</b>. Sama dengan 3 × 2 × 2 = 12.']},
+ {id:'m3-4',type:'num',q:'Sebuah kotak kado terisi penuh kubus satuan berukuran 4 × 3 × 2 (panjang × lebar × tinggi). Volume kotak kado tersebut adalah…',
+  ans:24,unit:'kubus satuan',
+  pemb:['Satu lapis: 4 × 3 = 12 kubus; ada 2 lapisan → 2 × 12 = <b>24 kubus satuan</b>.','Atau langsung: 4 × 3 × 2 = 24.']},
+ {id:'m3-5',type:'mc',q:'Alat yang tepat untuk mengukur <b>volume air</b> adalah…',
+  choices:['Penggaris','Timbangan','Gelas ukur','Mistar kain'],ans:2,
+  pemb:['<b>Gelas ukur</b> dirancang untuk menakar volume cairan, satuannya mL atau L.','Penggaris mengukur panjang, timbangan mengukur berat (massa).']}
+],
+m4:[
+ {id:'m4-1',type:'num',q:'Sebuah kubus memiliki rusuk sepanjang <b>4 cm</b>. Volume kubus tersebut adalah…',
+  ans:64,unit:'cm³',
+  pemb:['V = s × s × s = 4 × 4 × 4.','4 × 4 = 16, lalu 16 × 4 = <b>64 cm³</b>.']},
+ {id:'m4-2',type:'num',q:'Rusuk sebuah kubus panjangnya <b>5 dm</b>. Volume kubus tersebut adalah…',
+  ans:125,unit:'dm³',
+  pemb:['V = s³ = 5 × 5 × 5.','5 × 5 = 25, lalu 25 × 5 = <b>125 dm³</b>.']},
+ {id:'m4-3',type:'num',q:'Dadu milik Danu berbentuk kubus dengan rusuk <b>3 cm</b>. Volume dadu itu adalah…',
+  ans:27,unit:'cm³',
+  pemb:['V = s³ = 3 × 3 × 3 = <b>27 cm³</b>.','Artinya dadu Danu setara dengan 27 kubus satuan berukuran 1 cm³.']},
+ {id:'m4-4',type:'num',q:'Sebuah kubus memiliki rusuk <b>10 cm</b>. Volume kubus tersebut adalah…',
+  ans:1000,unit:'cm³',
+  pemb:['V = s³ = 10 × 10 × 10 = <b>1.000 cm³</b>.','Bonus: 1.000 cm³ = 1 dm³ = 1 L — kubus ini tepat muat 1 liter air!']},
+ {id:'m4-5',type:'num',q:'Kardus berbentuk kubus dengan rusuk <b>12 dm</b>. Volume kardus tersebut adalah…',
+  ans:1728,unit:'dm³',
+  pemb:['V = s³ = 12 × 12 × 12.','12 × 12 = 144, lalu 144 × 12 = <b>1.728 dm³</b>.']}
+],
+m5:[
+ {id:'m5-1',type:'num',q:'<b>5 m³ = … dm³</b>  (gunakan tangga satuan kubik!)',
+  ans:5000,unit:'dm³',
+  pemb:['Dari m³ ke dm³ turun <b>1 anak tangga</b> → ×1000.','5 × 1.000 = <b>5.000 dm³</b>.']},
+ {id:'m5-2',type:'num',q:'<b>3 km³ = … hm³</b>',
+  ans:3000,unit:'hm³',
+  pemb:['Dari km³ ke hm³ turun 1 anak tangga → ×1000.','3 × 1.000 = <b>3.000 hm³</b>.']},
+ {id:'m5-3',type:'num',q:'<b>7 cm³ = … mm³</b>',
+  ans:7000,unit:'mm³',
+  pemb:['Dari cm³ ke mm³ turun 1 anak tangga → ×1000.','7 × 1.000 = <b>7.000 mm³</b>.']},
+ {id:'m5-4',type:'num',q:'<b>2,5 dam³ = … m³</b>',
+  ans:2500,unit:'m³',
+  pemb:['Dari dam³ ke m³ turun 1 anak tangga → ×1000.','2,5 × 1.000 = <b>2.500 m³</b>.']},
+ {id:'m5-5',type:'num',q:'<b>32.000 mm³ = … cm³</b>',
+  ans:32,unit:'cm³',
+  pemb:['Dari mm³ ke cm³ <b>naik</b> 1 anak tangga → ÷1000.','32.000 ÷ 1.000 = <b>32 cm³</b>.']}
+],
+m6:[
+ {id:'m6-1',type:'num',q:'<b>5 L = … mL</b>  (gunakan tangga satuan liter!)',
+  ans:5000,unit:'mL',
+  pemb:['Dari L ke mL turun <b>3 anak tangga</b> (L → dL → cL → mL) → ×10 × 10 × 10 = ×1.000.','5 × 1.000 = <b>5.000 mL</b>.']},
+ {id:'m6-2',type:'num',q:'<b>3 kL = … L</b>',
+  ans:3000,unit:'L',
+  pemb:['Dari kL ke L turun 2 anak tangga → ×100.','3 × 100 = <b>3.000 L</b>.']},
+ {id:'m6-3',type:'num',q:'<b>250 mL = … L</b>',
+  ans:0.25,unit:'L',
+  pemb:['Dari mL ke L <b>naik 3 anak tangga</b> → ÷1.000.','250 ÷ 1.000 = <b>0,25 L</b> (seperempat liter).']},
+ {id:'m6-4',type:'num',q:'<b>4 hL = … cL</b>',
+  ans:40000,unit:'cL',
+  pemb:['Urutan tangga: hL → daL → L → dL → cL, yaitu turun <b>4 anak tangga</b> → ×10.000.','4 × 10.000 = <b>40.000 cL</b>.']},
+ {id:'m6-5',type:'num',q:'<b>7,5 dL = … mL</b>',
+  ans:750,unit:'mL',
+  pemb:['Dari dL ke mL turun 2 anak tangga → ×100.','7,5 × 100 = <b>750 mL</b>.']}
+],
+m7:[
+ {id:'m7-1',type:'num',q:'<b>1 dm³ = … L</b>',
+  ans:1,unit:'L',
+  pemb:['Hubungan jembatan: <b>1 dm³ = 1 L</b>.','Buktinya: kubus berrusuk 10 cm (1 dm) berisi 10 × 10 × 10 = 1.000 cm³ = 1.000 mL = 1 L.']},
+ {id:'m7-2',type:'num',q:'<b>25 cm³ = … mL</b>',
+  ans:25,unit:'mL',
+  pemb:['<b>1 cm³ = 1 mL</b>, jadi nilainya tetap: 25 cm³ = <b>25 mL</b>.']},
+ {id:'m7-3',type:'num',q:'<b>2,5 L = … dm³</b>',
+  ans:2.5,unit:'dm³',
+  pemb:['Karena 1 dm³ = 1 L, hubungannya dua arah: 1 L = 1 dm³.','2,5 L = <b>2,5 dm³</b> (angkanya tetap, hanya nama satuannya berubah).']},
+ {id:'m7-4',type:'num',q:'Sebuah suntikan berisi obat cair sebanyak <b>5 cc</b>. Nyatakan takaran tersebut dalam mililiter: <b>5 cc = … mL</b>',
+  ans:5,unit:'mL',
+  pemb:['cc (<i>cubic centimeter</i>) = cm³ = mL. Tiga nama, satu ukuran.','5 cc = <b>5 mL</b>. Istilah cc sering dipakai di rumah sakit dan kapasitas mesin kendaraan.']},
+ {id:'m7-5',type:'num',q:'Kubus dengan rusuk <b>10 cm</b> memiliki volume 1.000 cm³. Volume kubus tersebut = … <b>L</b>',
+  ans:1,unit:'L',
+  pemb:['V = s³ = 10 × 10 × 10 = 1.000 cm³.','1.000 cm³ = 1.000 mL = <b>1 L</b> (ingat: 1 cm³ = 1 mL dan 1.000 mL = 1 L).']}
+],
+exit:[
+ {id:'ex-1',type:'num',q:'<b>Soal 1.</b> Ibu membeli minyak goreng sebanyak <b>2,5 L</b> di warung Pak Rahmat. Nyatakan volume minyak goreng tersebut dalam <b>mililiter</b>!',
+  ans:2500,unit:'mL',
+  pemb:['Diketahui: 2,5 L. Ditanya: … mL.','Dari L ke mL turun 3 anak tangga → ×1.000.','2,5 × 1.000 = <b>2.500 mL</b>.']},
+ {id:'ex-2',type:'num',q:'<b>Soal 2.</b> Tangki air di rumah Pak Bima berkapasitas <b>1,8 kL</b>. Berapa <b>liter</b> kapasitas tangki tersebut?',
+  ans:1800,unit:'L',
+  pemb:['Dari kL ke L turun 2 anak tangga → ×100.','1,8 × 100 = <b>1.800 L</b>.']},
+ {id:'ex-3',type:'num',q:'<b>Soal 3.</b> Botol teh Bima berisi <b>1,5 L</b> teh. Saat istirahat ia minum <b>600 mL</b>. Berapa <b>mL</b> sisa teh dalam botol?',
+  ans:900,unit:'mL',
+  pemb:['Samakan satuan dulu: 1,5 L = 1.500 mL.','Sisa = 1.500 − 600 = <b>900 mL</b>.','Ini contoh: sebelum mengurangi, <b>satuannya harus sama</b>!']},
+ {id:'ex-4',type:'num',q:'<b>Soal 4.</b> Kolam renang sekolah berisi <b>60 m³</b> air. Nyatakan volume air kolam dalam <b>liter</b>!',
+  ans:60000,unit:'L',
+  pemb:['Jembatan satuan: <b>1 m³ = 1.000 L</b> (karena 1 m³ = 1.000 dm³ dan 1 dm³ = 1 L).','60 × 1.000 = <b>60.000 L</b>.']},
+ {id:'ex-5',type:'num',q:'<b>Soal 5.</b> Akuarium di rumah Rara berisi <b>45 dm³</b> air. Berapa <b>liter</b> air di dalam akuarium itu?',
+  ans:45,unit:'L',
+  pemb:['<b>1 dm³ = 1 L</b>, jadi nilainya tetap.','45 dm³ = <b>45 L</b>.']},
+ {id:'ex-6',type:'num',q:'<b>Soal 6.</b> Rara punya 3 botol sirup, setiap botol berisi <b>750 mL</b>. Nyatakan jumlah seluruh sirup dalam <b>liter</b>!',
+  ans:2.25,unit:'L',
+  pemb:['Total mL: 3 × 750 = 2.250 mL.','Konversi ke L (naik 3 anak tangga → ÷1.000): 2.250 ÷ 1.000 = <b>2,25 L</b>.']},
+ {id:'ex-7',type:'num',q:'<b>Soal 7.</b> Dokter memberikan obat cair sebanyak <b>5 cc</b> kepada Bima. Takaran obat tersebut = … <b>mL</b>',
+  ans:5,unit:'mL',
+  pemb:['<b>1 cc = 1 mL</b> (cc = cm³).','5 cc = <b>5 mL</b>.']},
+ {id:'ex-8',type:'num',q:'<b>Soal 8.</b> Sebuah gerobak es keliling memuat <b>0,5 kL</b> es. Berapa <b>liter</b> isi gerobak tersebut?',
+  ans:500,unit:'L',
+  pemb:['Dari kL ke L turun 2 anak tangga → ×100.','0,5 × 100 = <b>500 L</b>.']},
+ {id:'ex-9',type:'num',q:'<b>Soal 9.</b> Kontainer kargo di pelabuhan berisi <b>8 m³</b> barang. Nyatakan volume barang tersebut dalam <b>liter</b>!',
+  ans:8000,unit:'L',
+  pemb:['<b>1 m³ = 1.000 L</b>.','8 × 1.000 = <b>8.000 L</b>.']},
+ {id:'ex-10',type:'num',q:'<b>Soal 10.</b> Rina minum <b>4 gelas</b> air, setiap gelas berisi <b>250 mL</b>. Nyatakan jumlah air yang diminum Rina dalam <b>liter</b>!',
+  ans:1,unit:'L',
+  pemb:['Total mL: 4 × 250 = 1.000 mL.','Konversi ke L: 1.000 ÷ 1.000 = <b>1 L</b>.']}
+]
+};
+const SECTIONS = [
+ {key:'m1',title:'M1 • Mengenal Kubus'},
+ {key:'m2',title:'M2 • Elemen Kubus'},
+ {key:'m3',title:'M3 • Konsep Volume'},
+ {key:'m4',title:'M4 • Volume Kubus'},
+ {key:'m5',title:'M5 • Satuan Kubik'},
+ {key:'m6',title:'M6 • Satuan Liter'},
+ {key:'m7',title:'M7 • Hubungan L–dm³–mL'},
+ {key:'exit',title:'🎫 Exit Ticket'}
+];
+/* ============================================================
+   UTIL
+   ============================================================ */
+const $=(s,c)=>(c||document).querySelector(s);
+const $$=(s,c)=>Array.from((c||document).querySelectorAll(s));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(n){if(!isFinite(n))return String(n);const r=Math.round(n*1000)/1000;return Number.isInteger(r)?r.toLocaleString('id-ID'):r.toLocaleString('id-ID',{maximumFractionDigits:3});}
+/* Terima "2,5", "2.5", "1.000", "1.000.000", "0,25" */
+function parseNum(str){
+  if(typeof str!=='string')return NaN;
+  let s=str.trim().replace(/\s/g,'');
+  if(!s)return NaN;
+  if(s.includes(',')&&s.includes('.')){s=s.replace(/\./g,'').replace(',','.');}
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,'');}
+  else{s=s.replace(/,/g,'.');}
+  const v=parseFloat(s);
+  return isFinite(v)?v:NaN;
+}
+
+/* ============================================================
+   STATE & PENYIMPANAN
+   ============================================================ */
+const state={students:[],answers:{},reflect:{mood:null,a:'',b:''},cur:0};
+const KEY='sbv-volume-kelas5';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){state.students=d.students||[];state.answers=d.answers||{};state.reflect=Object.assign({mood:null,a:'',b:''},d.reflect||{});state.cur=d.cur||0;}}catch(e){}}
+function countCorrect(){let n=0;SECTIONS.forEach(s=>QBANK[s.key].forEach(q=>{const a=state.answers[q.id];if(a&&a.ok)n++;}));return n;}
+function countDone(){let n=0;SECTIONS.forEach(s=>QBANK[s.key].forEach(q=>{const a=state.answers[q.id];if(a&&a.done)n++;}));return n;}
+function updateScoreChip(){$('#scoreChip').textContent='✅ '+countCorrect()+'/'+countDone()+' dari 45';}
+function updateSetInfos(){SECTIONS.forEach(sec=>{const el=document.querySelector('[data-setinfo="'+sec.key+'"]');if(!el)return;const qs=QBANK[sec.key];let d=0,o=0;qs.forEach(q=>{const a=state.answers[q.id];if(a&&a.done){d++;if(a.ok)o++;}});el.textContent='Terjawab '+d+'/'+qs.length+' • Benar '+o;});}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastT=null;
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800);}
+
+/* ============================================================
+   NAVIGASI SLIDE
+   ============================================================ */
+const slides=$$('#deck .slide');
+let cur=0;
+function clampIdx(i){return Math.max(0,Math.min(slides.length-1,i));}
+function show(i){
+  i=clampIdx(i);cur=i;state.cur=i;
+  slides.forEach((s,j)=>{s.classList.toggle('active',j===i);s.classList.toggle('prev',j<i);if(j===i)s.scrollTop=0;});
+  $('#progFill').style.width=((i+1)/slides.length*100)+'%';
+  $('#slideCount').textContent=(i+1)+' / '+slides.length;
+  $('#prevBtn').disabled=i===0;
+  $('#nextBtn').disabled=i===slides.length-1;
+  $$('#dots .dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  if(slides[i].dataset.title==='Hasil Pengerjaan')renderResults();
+  if(slides[i].dataset.title==='Thank You!')renderThanks();
+  save();
+}
+function next(){if(cur===0&&!state.students.length){toast('Isi dulu nama siswa di cover, lalu tekan 🚀 Mulai Belajar 😊');return;}show(cur+1);}
+$('#prevBtn').addEventListener('click',()=>show(cur-1));
+$('#nextBtn').addEventListener('click',next);
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1);}
+  else if(e.key==='Escape'){$('#tocOverlay').classList.remove('open');}
+});
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  if(e.target.closest('input,textarea,select,.scene,.ladder-wrap,.overlay,button'))return;
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(e.target.closest('input,textarea,select,.scene,.ladder-wrap,.overlay,button'))return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.4){if(dx<0)next();else show(cur-1);}
+},{passive:true});
+$('#tocBtn').addEventListener('click',()=>{buildToc();$('#tocOverlay').classList.add('open');});
+$('#tocClose').addEventListener('click',()=>$('#tocOverlay').classList.remove('open'));
+$('#tocOverlay').addEventListener('click',e=>{if(e.target.id==='tocOverlay')$('#tocOverlay').classList.remove('open');});
+function buildToc(){
+  const list=$('#tocList');list.innerHTML='';
+  slides.forEach((s,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='toc-item'+(i===cur?' now':'');
+    b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(s.dataset.title)+'</span>';
+    b.addEventListener('click',()=>{$('#tocOverlay').classList.remove('open');show(i);});
+    list.appendChild(b);
+  });
+}
+
+/* ============================================================
+   COVER — PILIH JUMLAH SISWA 1–4 & NAMA
+   ============================================================ */
+const nameGrid=$('#nameGrid');
+let nStudents=(state.students.length||4);
+function renderNames(){
+  const saved=state.students.slice();nameGrid.innerHTML='';
+  for(let i=0;i<nStudents;i++){
+    const inp=document.createElement('input');
+    inp.type='text';inp.maxLength=30;inp.autocomplete='off';
+    inp.placeholder='Nama Siswa '+(i+1);inp.value=saved[i]||'';inp.id='nm'+i;
+    nameGrid.appendChild(inp);
+  }
+}
+$('#segCount').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  nStudents=+b.dataset.n;
+  $$('#segCount button').forEach(x=>x.classList.toggle('on',x===b));
+  renderNames();
+});
+$('#startBtn').addEventListener('click',()=>{
+  const names=$$('#nameGrid input').map(i=>i.value.trim()).filter(Boolean);
+  if(!names.length){toast('Tulis dulu minimal 1 nama siswa ya 😊');return;}
+  state.students=names;save();
+  toast('Selamat datang, '+names.join(', ')+'! 🎉');
+  show(1);
+});
+function checkResume(){
+  const done=countDone();
+  if(done>0&&state.students.length){
+    $('#resumeBox').hidden=false;
+    $('#resumeText').textContent='Sesi sebelumnya ditemukan: '+state.students.join(', ')+' • '+done+' soal terjawab • '+countCorrect()+' benar.';
+  }
+}
+$('#resumeBtn').addEventListener('click',()=>show(clampIdx(state.cur||1)));
+$('#freshBtn').addEventListener('click',()=>{
+  state.answers={};state.cur=1;save();
+  renderAllQuestions();updateSetInfos();updateScoreChip();
+  $('#resumeBox').hidden=true;
+  toast('Sesi baru dimulai, semangat! 💪');
+  show(1);
+});
+
+/* ============================================================
+   RENDER SOAL + CEK JAWABAN + PEMBAHASAN
+   ============================================================ */
+const PRAISE=['Kerja bagus! 👏','Kamu memang hebat! 🌟','Mantap, terus begitu! 💪','Tepat sekali! 🎯','Pintar! 🧠'];
+function renderAllQuestions(){
+  $$('.qset').forEach(mount=>{
+    const key=mount.dataset.set;mount.innerHTML='';
+    QBANK[key].forEach((q,i)=>mount.appendChild(buildQuestion(q,i)));
+  });
+}
+function buildQuestion(q,i){
+  const art=document.createElement('article');art.className='q';art.dataset.q=q.id;
+  const head=document.createElement('div');head.className='q-head';
+  head.innerHTML='<span class="q-num">'+(i+1)+'</span><div class="q-text">'+q.q+'</div>';
+  const body=document.createElement('div');
+  if(q.type==='mc'){
+    const ch=document.createElement('div');ch.className='choices';
+    q.choices.forEach((t,j)=>{
+      const b=document.createElement('button');b.type='button';b.className='choice';
+      b.textContent='ABCD'[j]+'. '+t;
+      b.addEventListener('click',()=>{
+        if(state.answers[q.id])return;
+        $$('.choice',ch).forEach(x=>x.classList.remove('sel'));
+        b.classList.add('sel');body.dataset.selIdx=String(j);
+      });
+      ch.appendChild(b);
+    });
+    body.appendChild(ch);
+  }else{
+    const row=document.createElement('div');row.className='q-actions';row.style.marginTop='14px';
+    const inp=document.createElement('input');
+    inp.type='text';inp.inputMode='decimal';inp.className='num-in';inp.placeholder='tulis angka…';
+    inp.setAttribute('aria-label','jawaban nomor '+(i+1));
+    const unit=document.createElement('span');unit.className='unit-lab';unit.textContent=q.unit;
+    row.appendChild(inp);row.appendChild(unit);body.appendChild(row);
+  }
+  const actions=document.createElement('div');actions.className='q-actions';
+  const btn=document.createElement('button');btn.type='button';btn.className='btn small';btn.textContent='✅ Cek Jawaban';
+  const again=document.createElement('button');again.type='button';again.className='btn ghost small';again.textContent='↺ Ulangi';again.hidden=true;
+  actions.appendChild(btn);actions.appendChild(again);
+  const foot=document.createElement('div');foot.hidden=true;
+  body.appendChild(actions);body.appendChild(foot);
+  art.appendChild(head);art.appendChild(body);
+  btn.addEventListener('click',()=>checkQ(q,art,body,foot,btn,again));
+  again.addEventListener('click',()=>resetQ(q,art,body,foot,btn,again));
+  return art;
+}
+function checkQ(q,art,body,foot,btn,again){
+  let ok=false;
+  if(q.type==='mc'){
+    const sel=body.dataset.selIdx;
+    if(sel===undefined){toast('Pilih dulu satu jawaban ya 🙂');return;}
+    const si=+sel;ok=si===q.ans;
+    $$('.choice',body).forEach((b,j)=>{
+      b.disabled=true;b.classList.remove('sel');
+      if(j===q.ans)b.classList.add('right');
+      else if(j===si&&!ok)b.classList.add('wrong');
+    });
+  }else{
+    const inp=$('.num-in',body);
+    const v=parseNum(inp.value);
+    if(isNaN(v)){toast('Isi jawaban dengan angka dulu ya 🔢');return;}
+    ok=Math.abs(v-q.ans)<1e-6*Math.max(1,Math.abs(q.ans));
+    inp.disabled=true;
+  }
+  if(!state.answers[q.id])state.answers[q.id]={ok:ok,done:true};
+  art.classList.remove('done-ok','done-bad');
+  art.classList.add(ok?'done-ok':'done-bad');
+  foot.hidden=false;foot.innerHTML='';
+  const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'bad');
+  if(ok){
+    fb.innerHTML='<span>🎉</span><div><b>Benar!</b> '+PRAISE[Math.floor(Math.random()*PRAISE.length)]+' Jawabanmu: <b>'+(q.type==='mc'?'ABCD'[q.ans]+'. '+esc(q.choices[q.ans]):fmt(q.ans)+' '+q.unit)+'</b></div>';
+  }else{
+    const correct=q.type==='mc'?('ABCD'[q.ans]+'. '+esc(q.choices[q.ans])):(fmt(q.ans)+' '+q.unit);
+    fb.innerHTML='<span>😅</span><div><b>Belum tepat.</b> Jawaban yang benar: <b>'+correct+'</b></div>';
+  }
+  const pb=document.createElement('div');pb.className='pemb';
+  pb.innerHTML='<h4>📖 PEMBAHASAN</h4>'+q.pemb.map(p=>'<p>'+p+'</p>').join('');
+  foot.appendChild(fb);foot.appendChild(pb);
+  btn.textContent='🔒 Sudah Diperiksa';btn.disabled=true;again.hidden=false;
+  updateSetInfos();updateScoreChip();save();
+}
+function resetQ(q,art,body,foot,btn,again){
+  delete state.answers[q.id];
+  art.classList.remove('done-ok','done-bad');
+  foot.hidden=true;foot.innerHTML='';
+  btn.disabled=false;btn.textContent='✅ Cek Jawaban';again.hidden=true;
+  if(q.type==='mc'){
+    delete body.dataset.selIdx;
+    $$('.choice',body).forEach(b=>{b.disabled=false;b.classList.remove('right','wrong','sel');});
+  }else{
+    const inp=$('.num-in',body);inp.disabled=false;inp.value='';
+  }
+  updateSetInfos();updateScoreChip();save();
+}
+
+/* ============================================================
+   WIDGET: KUBUS 3D GENERIK (muka + grid kubus satuan)
+   ============================================================ */
+function buildCuboid(el,W,H,D,u,col){
+  el.style.width=W+'px';el.style.height=H+'px';el.innerHTML='';
+  const mk=(w,h,tf)=>{
+    const f=document.createElement('div');f.className='face';
+    f.style.width=w+'px';f.style.height=h+'px';
+    f.style.transform='translate(-50%,-50%) '+tf;
+    f.style.borderColor=col;f.style.backgroundColor=col+'55';
+    f.style.backgroundSize=u+'px '+u+'px';
+    el.appendChild(f);
+  };
+  mk(W,H,'translateZ('+(D/2)+'px)');
+  mk(W,H,'rotateY(180deg) translateZ('+(D/2)+'px)');
+  mk(D,H,'rotateY(90deg) translateZ('+(W/2)+'px)');
+  mk(D,H,'rotateY(-90deg) translateZ('+(W/2)+'px)');
+  mk(W,D,'rotateX(90deg) translateZ('+(H/2)+'px)');
+  mk(W,D,'rotateX(-90deg) translateZ('+(H/2)+'px)');
+}
+
+/* ============================================================
+   WIDGET M1 — KUBUS YANG BISA DIPUTAR
+   ============================================================ */
+(function(){
+  const el=$('#cube3d'),scene=$('#cubeScene');if(!el)return;
+  buildCuboid(el,168,168,168,34,'#2563eb');
+  let rx=-22,ry=32,px=0,py=0,drag=false;
+  const apply=()=>{el.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';};apply();
+  $$('[data-rot]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.rot;
+    if(k==='reset'){rx=-22;ry=32;}
+    else if(k==='y+')ry+=32;else if(k==='y-')ry-=32;
+    else if(k==='x+')rx-=32;else rx+=32;
+    rx=Math.max(-88,Math.min(88,rx));apply();
+  }));
+  scene.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;if(scene.setPointerCapture)scene.setPointerCapture(e.pointerId);});
+  window.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    ry+=(e.clientX-px)*0.4;rx-=(e.clientY-py)*0.4;
+    rx=Math.max(-88,Math.min(88,rx));px=e.clientX;py=e.clientY;apply();
+  });
+  window.addEventListener('pointerup',()=>{drag=false;});
+})();
+
+/* ============================================================
+   WIDGET M2 — SOROT ELEMEN KUBUS (SVG)
+   ============================================================ */
+(function(){
+  const host=$('#elemSvg');if(!host)return;
+  const NS='http://www.w3.org/2000/svg';
+  const V={A:[70,120],B:[200,120],C:[200,250],D:[70,250],A2:[135,62],B2:[265,62],C2:[265,192],D2:[135,192]};
+  const faces=[['A','B','B2','A2'],['B','C','C2','B2'],['A','D','D2','A2'],['A2','B2','C2','D2'],['D','C','C2','D2'],['A','B','C','D']];
+  const edges=[['A','B'],['B','C'],['C','D'],['D','A'],['A2','B2'],['B2','C2'],['C2','D2'],['D2','A2'],['A','A2'],['B','B2'],['C','C2'],['D','D2']];
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 285 270');svg.setAttribute('width','min(285px,88vw)');svg.setAttribute('height','auto');
+  host.appendChild(svg);
+  const faceEls=faces.map(f=>{
+    const p=document.createElementNS(NS,'polygon');
+    p.setAttribute('points',f.map(k=>V[k].join(',')).join(' '));
+    p.setAttribute('fill','#7c3aed');p.setAttribute('fill-opacity','0');p.setAttribute('stroke','none');
+    svg.appendChild(p);return p;
+  });
+  const idxOf=(a,b)=>edges.findIndex(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));
+  const hidden=[idxOf('C2','D2'),idxOf('D2','A2')];
+  const edgeEls=edges.map((e,i)=>{
+    const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',V[e[0]][0]);l.setAttribute('y1',V[e[0]][1]);
+    l.setAttribute('x2',V[e[1]][0]);l.setAttribute('y2',V[e[1]][1]);
+    l.setAttribute('stroke','#334155');l.setAttribute('stroke-width','2.5');
+    l.setAttribute('stroke-linecap','round');
+    if(hidden.includes(i))l.setAttribute('stroke-dasharray','7 5');
+    svg.appendChild(l);return l;
+  });
+  const vertEls=Object.keys(V).map(k=>{
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',V[k][0]);c.setAttribute('cy',V[k][1]);c.setAttribute('r','7.5');
+    c.setAttribute('fill','#7c3aed');c.setAttribute('fill-opacity','0');
+    c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2');
+    svg.appendChild(c);return c;
+  });
+  function highlight(mode){
+    const s=mode==='sisi'||mode==='semua',r=mode==='rusuk'||mode==='semua',t=mode==='titik'||mode==='semua';
+    faceEls.forEach(p=>p.setAttribute('fill-opacity',s?'.4':'0'));
+    vertEls.forEach(c=>c.setAttribute('fill-opacity',t?'1':'0'));
+    edgeEls.forEach(l=>{l.setAttribute('stroke',r?'#dc2626':'#334155');l.setAttribute('stroke-width',r?'5.5':'2.5');});
+    $('#elRusuk').style.opacity=r?'1':'.45';
+    $('#elSisi').style.opacity=s?'1':'.45';
+    $('#elTitik').style.opacity=t?'1':'.45';
+  }
+  $$('[data-el]').forEach(b=>b.addEventListener('click',()=>highlight(b.dataset.el==='reset'?'':b.dataset.el)));
+})();
+
+/* ============================================================
+   WIDGET M3 — RAKIT BANGUN DARI KUBUS SATUAN
+   ============================================================ */
+(function(){
+  const el=$('#build3d');if(!el)return;
+  const U=26;
+  let rx=-24,ry=32;
+  const apply=()=>{el.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';};
+  function upd(){
+    const p=+$('#slP').value,l=+$('#slL').value,t=+$('#slT').value;
+    $('#outP').textContent=p;$('#outL').textContent=l;$('#outT').textContent=t;
+    buildCuboid(el,p*U,t*U,l*U,U,'#0d9488');apply();
+    $('#buildCalc').textContent=p+' × '+l+' × '+t;
+    $('#buildVal').textContent=fmt(p*l*t);
+    $('#buildLayers').textContent='Tersusun dari '+t+' lapisan; setiap lapisan berisi '+p+' × '+l+' = '+(p*l)+' kubus → total '+t+' × '+(p*l)+' = '+fmt(t*p*l)+' kubus satuan.';
+  }
+  ['slP','slL','slT'].forEach(id=>$('#'+id).addEventListener('input',upd));
+  upd();
+})();
+
+/* ============================================================
+   WIDGET M4 — MESIN HITUNG V = s × s × s
+   ============================================================ */
+(function(){
+  const el=$('#calc3d');if(!el)return;
+  const U=16;
+  function upd(){
+    const s=+$('#slS').value;
+    $('#outS').textContent=s;
+    buildCuboid(el,s*U,s*U,s*U,U,'#ea580c');
+    el.style.transform='rotateX(-22deg) rotateY(32deg)';
+    $('#calcFormula').innerHTML='V = s × s × s = '+s+' × '+s+' × '+s+' = <b>'+fmt(s*s*s)+' cm³</b>';
+    $('#calcNote').textContent=s===10
+      ?'Sekarang V = 1.000 cm³ — pas satu liter! (1.000 cm³ = 1 dm³ = 1 L) 💧'
+      :'Bandingkan dengan kubus terkecil (s = 1, V = 1 cm³): volume kini menjadi '+fmt(s*s*s)+'× lipat!';
+  }
+  $('#slS').addEventListener('input',upd);
+  upd();
+})();
+
+/* ============================================================
+   WIDGET M5 & M6 — TANGGA KONVERSI (SVG INTERAKTIF)
+   ============================================================ */
+const KUBIK_UNITS=['km³','hm³','dam³','m³','dm³','cm³','mm³'];
+const LITER_UNITS=['kL','hL','daL','L','dL','cL','mL'];
+function buildLadder(hostSel,units,factor,color,infos){
+  const host=$(hostSel);if(!host)return;
+  const NS='http://www.w3.org/2000/svg';
+  const n=units.length,stepH=58,W=400,H=n*stepH+6;
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('width','100%');svg.setAttribute('height','auto');
+  host.appendChild(svg);
+  const info=document.createElement('p');info.className='conv-work';info.textContent='👆 Klik salah satu anak tangga untuk mengetahui contohnya.';
+  host.appendChild(info);
+  const rects=[];
+  units.forEach((u,i)=>{
+    const y=i*stepH+4,w=150,x=(W-w)/2+(i%2?26:-26),cy=y+(stepH-10)/2;
+    const g=document.createElementNS(NS,'g');g.style.cursor='pointer';
+    const r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',stepH-10);
+    r.setAttribute('rx',14);r.setAttribute('fill',color);r.setAttribute('fill-opacity',(1-i*0.1).toFixed(2));
+    r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','3');
+    g.appendChild(r);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',x+w/2);t.setAttribute('y',cy+6);
+    t.setAttribute('text-anchor','middle');t.setAttribute('font-weight','900');
+    t.setAttribute('font-size','19');t.setAttribute('fill','#fff');
+    t.setAttribute('font-family','inherit');t.textContent=u;
+    g.appendChild(t);
+    g.addEventListener('click',()=>{
+      rects.forEach((rr,j)=>rr.setAttribute('stroke',j===i?'#facc15':'#fff'));
+      info.textContent=u+' — '+infos[i];
+    });
+    svg.appendChild(g);rects.push(r);
+    if(i<n-1){
+      const y1=y+stepH-10/2+6,y2=y+stepH+4;
+      const mkArr=(ax,down,lab)=>{
+        const ln=document.createElementNS(NS,'line');
+        ln.setAttribute('x1',ax);ln.setAttribute('y1',y1);
+        ln.setAttribute('x2',ax);ln.setAttribute('y2',y2);
+        ln.setAttribute('stroke','#94a3b8');ln.setAttribute('stroke-width','2.5');
+        svg.appendChild(ln);
+        const hd=document.createElementNS(NS,'polygon');
+        const d=down?1:-1,yy=down?y2+2:y2-2;
+        hd.setAttribute('points',ax+','+yy+' '+(ax-5)+','+(yy-7*d)+' '+(ax+5)+','+(yy-7*d));
+        hd.setAttribute('fill','#94a3b8');
+        svg.appendChild(hd);
+        const lt=document.createElementNS(NS,'text');
+        lt.setAttribute('x',ax);lt.setAttribute('y',(y1+y2)/2+4);
+        lt.setAttribute('text-anchor',ax>W/2?'start':'end');
+        lt.setAttribute('dx',ax>W/2?6:-6);
+        lt.setAttribute('font-size','12.5');lt.setAttribute('font-weight','800');
+        lt.setAttribute('fill','#475569');lt.textContent=lab;
+        svg.appendChild(lt);
+      };
+      mkArr(W-56,true,'×'+fmt(factor));
+      mkArr(56,false,'÷'+fmt(factor));
+    }
+  });
+}
+buildLadder('#ladderKubik',KUBIK_UNITS,1000,'#4f46e5',[
+  'rusuk 1 km — volume danau, gunung (sangat besar!)',
+  'rusuk 100 m — volume bukit kecil',
+  'rusuk 10 m — volume gedung / kolam besar',
+  'rusuk 1 m — volume ruang kelas, bak mandi',
+  'rusuk 10 cm — sama dengan 1 L (liter)!',
+  'rusuk 1 cm — dadu kecil; 1 cm³ = 1 mL',
+  'rusuk 1 mm — sebutir garam pasir'
+]);
+buildLadder('#ladderLiter',LITER_UNITS,10,'#16a34a',[
+  'tangki air / truk tangki besar — 1 kL = 1.000 L',
+  '100 L — drum air sedang',
+  '10 L — satu ember besar atau jerigen',
+  'botol air minum, bensin di SPBU',
+  '0,1 L — satu cangkir penuh',
+  '0,01 L — kira-kira satu sendok makan',
+  'obat sirup, tetes; 1 mL = 1 cm³ = 1 cc'
+]);
+
+/* ============================================================
+   KONVERTER SATUAN
+   ============================================================ */
+function initConverter(rootId,units,factor){
+  const val=$(rootId+'Val'),from=$(rootId+'From'),to=$(rootId+'To'),out=$(rootId+'Out'),work=$(rootId+'Work');
+  if(!val)return;
+  units.forEach((u,i)=>{from.add(new Option(u,i));to.add(new Option(u,i));});
+  from.selectedIndex=3;to.selectedIndex=4;
+  function upd(){
+    const v=parseNum(val.value);
+    if(isNaN(v)){out.textContent='…';work.textContent='Isi angka di kotak kiri, lalu pilih satuan asal dan tujuan. Contoh: 5.';return;}
+    const a=+from.value,b=+to.value;
+    const res=v*Math.pow(factor,b-a);
+    out.textContent=fmt(res)+' '+units[b];
+    const steps=Math.abs(b-a);
+    if(steps===0)work.textContent='Satuan asal dan tujuan sama, nilainya tetap: '+fmt(v)+' '+units[a]+' = '+fmt(res)+' '+units[b]+'.';
+    else if(b>a)work.textContent='Turun '+steps+' anak tangga → ×'+fmt(Math.pow(factor,steps))+': '+fmt(v)+' '+units[a]+' × '+fmt(Math.pow(factor,steps))+' = '+fmt(res)+' '+units[b]+'.';
+    else work.textContent='Naik '+steps+' anak tangga → ÷'+fmt(Math.pow(factor,steps))+': '+fmt(v)+' '+units[a]+' ÷ '+fmt(Math.pow(factor,steps))+' = '+fmt(res)+' '+units[b]+'.';
+  }
+  [val,from,to].forEach(x=>x.addEventListener('input',upd));
+  upd();
+}
+initConverter('#convKubik',KUBIK_UNITS,1000);
+initConverter('#convLiter',LITER_UNITS,10);
+
+/* ============================================================
+   WIDGET M7 — LABORATORIUM KUBUS AIR (cm³ → mL → L)
+   ============================================================ */
+(function(){
+  const el=$('#hub3d');if(!el)return;
+  const U=9;
+  function upd(){
+    const s=+$('#slHub').value;
+    $('#outHub').textContent=s;
+    buildCuboid(el,s*U,s*U,s*U,U,'#db2777');
+    el.style.transform='rotateX(-22deg) rotateY(32deg)';
+    const v=s*s*s,L=v/1000;
+    $('#hubFormula').innerHTML='V = '+s+' × '+s+' × '+s+' = <b>'+fmt(v)+' cm³ = '+fmt(v)+' mL = '+fmt(L)+' L</b>';
+    $('#hubNote').textContent=s===10
+      ?'Tepat saat s = 10 cm: 1.000 cm³ = 1.000 mL = 1 L — kubus ini muat satu liter penuh! 💧'
+      :'Geser sampai s = 10 cm untuk melihat kubus "satu liter" (1 dm³). Rumus jembatan: 1 cm³ = 1 mL, 1.000 mL = 1 L.';
+  }
+  $('#slHub').addEventListener('input',upd);
+  upd();
+})();
+
+/* ============================================================
+   APERSEPSI — POLL INTERAKTIF
+   ============================================================ */
+(function(){
+  const OK={p1:'sama',p2:'a'};
+  $$('[data-poll]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.poll,card=b.closest('.card');
+    if(card.dataset.done)return;
+    card.dataset.done='1';
+    $$('[data-poll="'+k+'"]').forEach(x=>{
+      x.disabled=true;
+      if(x.dataset.v===OK[k])x.classList.add('right');
+      else if(x===b)x.classList.add('wrong');
+    });
+    const rev=$('[data-reveal="'+k+'"]');if(rev)rev.hidden=false;
+  }));
+})();
+
+/* ============================================================
+   TUJUAN — KLIK UNTUK MENANDAI
+   ============================================================ */
+$$('#tujuanList li').forEach(li=>li.addEventListener('click',()=>{
+  li.classList.toggle('done');
+  $('.t-check',li).textContent=li.classList.contains('done')?'✅':'⬜';
+}));
+
+/* ============================================================
+   HASIL PENGERJAAN
+   ============================================================ */
+function tierText(pct,done){
+  if(done===0)return 'Belum ada soal yang dikerjakan — ayo mulai dari Latihan 1! 🚀';
+  if(pct>=90)return 'Luar biasa! Kamu menguasai satuan volume! 🏆';
+  if(pct>=75)return 'Hebat! Sedikit lagi sempurna! 🌟';
+  if(pct>=60)return 'Bagus! Terus berlatih sampai mahir 💪';
+  if(pct>=40)return 'Setengah jalan! Ulangi bagian yang masih salah ya 📚';
+  return 'Jangan menyerah — pelajari lagi pembahasannya, lalu coba lagi 🌱';
+}
+function renderResults(){
+  const names=state.students.length?state.students:['(tulis nama di slide Cover)'];
+  $('#namesRow').innerHTML=names.map(n=>'<span class="name-tag">👤 '+esc(n)+'</span>').join('');
+  const rows=[];let ok=0,total=0;
+  SECTIONS.forEach(sec=>{
+    const qs=QBANK[sec.key];let o=0;
+    const chips=qs.map(q=>{
+      const a=state.answers[q.id];
+      if(a&&a.done){if(a.ok){o++;return '<span class="chip ok">✓</span>';}return '<span class="chip bad">✗</span>';}
+      return '<span class="chip skip">–</span>';
+    });
+    total+=qs.length;ok+=o;
+    rows.push({sec:sec,o:o,n:qs.length,chips:chips});
+  });
+  $('#secList').innerHTML=rows.map(r=>
+    '<div class="sec-row"><span class="sec-name">'+r.sec.title+'</span><span class="sec-frac">'+r.o+'/'+r.n+'</span><div class="bar"><i style="width:'+(r.o/r.n*100)+'%"></i></div><div class="chips">'+r.chips.join('')+'</div></div>'
+  ).join('');
+  $('#resTotal').textContent=ok+'/'+total;
+  const pct=Math.round(ok/total*100);
+  $('#resPct').textContent='Persentase ketepatan: '+pct+'% • Terjawab '+countDone()+'/'+total+' soal.';
+  $('#resTier').textContent=tierText(pct,countDone());
+  const need=rows.filter(r=>r.o/r.n<0.6).map(r=>r.sec.title);
+  $('#recapList').innerHTML=need.length
+    ?'<p style="margin:0">Bagian yang perlu diulang (skor di bawah 60%): <b>'+need.join(', ')+'</b>. Buka lagi slide materi dan latihannya, ya! 📚</p>'
+    :'<p style="margin:0">Semua bagian dikuasai dengan baik! 🎉 Pertahankan, dan coba bantu temanmu.</p>';
+}
+$('#refreshRes').addEventListener('click',()=>{renderResults();toast('Hasil diperbarui 📊');});
+let armed=false;
+$('#resetAll').addEventListener('click',()=>{
+  if(!armed){armed=true;toast('Tekan sekali lagi untuk menghapus SEMUA jawaban ⚠️');setTimeout(()=>{armed=false;},4000);return;}
+  armed=false;
+  state.answers={};state.reflect={mood:null,a:'',b:''};state.cur=0;save();
+  renderAllQuestions();updateSetInfos();updateScoreChip();renderResults();
+  $('#refA').value='';$('#refB').value='';
+  $$('.emoji-btn').forEach(b=>b.classList.remove('sel'));
+  $('#moodInfo').textContent='Belum memilih.';$('#refInfo').textContent='';
+  toast('Semua jawaban dihapus. Mulai lagi dari awal! 🌱');
+  show(0);
+});
+
+/* ============================================================
+   REFLEKSI
+   ============================================================ */
+$$('#moodRow .emoji-btn').forEach(b=>b.addEventListener('click',()=>{
+  $$('#moodRow .emoji-btn').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');
+  state.reflect.mood=b.dataset.mood;
+  $('#moodInfo').textContent='Perasaanmu: '+b.dataset.mood;
+  save();
+}));
+$('#refSave').addEventListener('click',()=>{
+  state.reflect.a=$('#refA').value;state.reflect.b=$('#refB').value;save();
+  $('#refInfo').textContent='✅ Refleksi tersimpan di perangkat ini. Terima kasih sudah jujur!';
+  toast('Refleksi tersimpan 💾');
+});
+function restoreReflect(){
+  if(state.reflect.mood){
+    $$('#moodRow .emoji-btn').forEach(b=>b.classList.toggle('sel',b.dataset.mood===state.reflect.mood));
+    $('#moodInfo').textContent='Perasaanmu: '+state.reflect.mood;
+  }
+  if(state.reflect.a)$('#refA').value=state.reflect.a;
+  if(state.reflect.b)$('#refB').value=state.reflect.b;
+}
+
+/* ============================================================
+   PENUTUP
+   ============================================================ */
+function renderThanks(){
+  $('#thanksNames').textContent=state.students.length?state.students.join(', '):'teman hebat';
+  $('#thanksScore').textContent='✅ '+countCorrect()+'/45 benar';
+}
+$('#replayBtn').addEventListener('click',()=>show(0));
+$('#toResultBtn').addEventListener('click',()=>{
+  const i=slides.findIndex(s=>s.dataset.title==='Hasil Pengerjaan');
+  renderResults();show(i<0?0:i);
+});
+
+/* ============================================================
+   INISIALISASI
+   ============================================================ */
+slides.forEach((s,i)=>{
+  const d=document.createElement('button');d.type='button';d.className='dot';
+  d.setAttribute('aria-label','Slide '+(i+1));
+  d.addEventListener('click',()=>show(i));
+  $('#dots').appendChild(d);
+});
+load();
+nStudents=state.students.length||4;
+$$('#segCount button').forEach(x=>x.classList.toggle('on',+x.dataset.n===nStudents));
+renderNames();checkResume();
+renderAllQuestions();updateSetInfos();updateScoreChip();restoreReflect();
+show(Math.min(state.cur||0,slides.length-1));
+})();
+</script>
+</body>
+</html>
