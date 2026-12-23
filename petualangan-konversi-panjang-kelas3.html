@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🚀 Petualangan Konversi Panjang — Kelas 3 SD</title>
+<style>
+:root{
+  --bg1:#1b2450; --bg2:#0b0f2a; --bg3:#060918;
+  --card:rgba(255,255,255,.06); --cardb:rgba(255,255,255,.14);
+  --ink:#f4f6ff; --sub:#aeb6e8; --orange:#ff9e2c; --orange2:#ffb347;
+  --cyan:#4fd6ff; --pink:#ff7eb3; --green:#7bed8d; --purple:#b388ff;
+  --gold:#ffd166; --red:#ff6b81; --radius:18px;
+  --font:'Comic Sans MS','Comic Sans','Chalkboard SE','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font); color:var(--ink); overflow:hidden;
+  background:radial-gradient(1200px 700px at 70% -10%, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+}
+/* ---------- starfield ---------- */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.planet{position:absolute;border-radius:50%;filter:blur(.5px);opacity:.85}
+.planet.p1{width:110px;height:110px;left:-30px;top:12%;background:radial-gradient(circle at 30% 30%,#ff9e2c,#7a3d00 70%);box-shadow:0 0 40px rgba(255,158,44,.35)}
+.planet.p2{width:70px;height:70px;right:6%;top:8%;background:radial-gradient(circle at 30% 30%,#7bed8d,#0b5e2a 70%);box-shadow:0 0 34px rgba(123,237,141,.3)}
+.planet.p3{width:46px;height:46px;left:8%;bottom:14%;background:radial-gradient(circle at 30% 30%,#b388ff,#3b1a77 70%);box-shadow:0 0 26px rgba(179,136,255,.35)}
+.ring{position:absolute;left:50%;top:10%;width:150px;height:40px;border:6px solid rgba(255,209,102,.35);border-radius:50%;transform:rotate(-18deg)}
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(6,9,24,.55);border-bottom:1px solid var(--cardb);backdrop-filter:blur(6px)}
+.brand{font-weight:bold;font-size:clamp(.8rem,2.4vw,1rem);white-space:nowrap}
+.brand span{color:var(--orange)}
+.prog{font-size:.8rem;color:var(--sub);white-space:nowrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap;flex:1;justify-content:center}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--cardb);background:transparent;cursor:pointer;padding:0}
+.dot.on{background:var(--orange);border-color:var(--orange);box-shadow:0 0 8px var(--orange)}
+.iconbtn{background:var(--card);border:1px solid var(--cardb);color:var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer;font-family:var(--font);font-size:.85rem}
+.iconbtn:hover{background:rgba(255,255,255,.12)}
+.main{flex:1;position:relative;overflow:hidden}
+.slide{display:none;position:absolute;inset:0;overflow-y:auto;padding:clamp(14px,3vw,34px);flex-direction:column;gap:14px}
+.slide.active{display:flex;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:rgba(6,9,24,.55);border-top:1px solid var(--cardb)}
+.navbtn{background:linear-gradient(135deg,var(--orange),#ff7a3d);border:none;color:#241300;font-family:var(--font);font-weight:bold;border-radius:12px;padding:9px 18px;cursor:pointer;font-size:.95rem;box-shadow:0 3px 14px rgba(255,158,44,.4)}
+.navbtn:disabled{opacity:.4;cursor:default;box-shadow:none}
+/* ---------- text ---------- */
+.kicker{color:var(--gold);letter-spacing:2px;font-size:clamp(.72rem,2vw,.9rem);font-weight:bold}
+.h1{font-size:clamp(1.5rem,4.6vw,2.4rem);line-height:1.15;text-shadow:0 0 18px rgba(255,158,44,.35)}
+.h2{font-size:clamp(1.05rem,3vw,1.35rem);color:var(--gold)}
+.lead{color:var(--sub);font-size:clamp(.92rem,2.5vw,1.06rem);line-height:1.55;max-width:960px}
+.small{font-size:.85rem}.muted{color:var(--sub)}
+.center{text-align:center}
+/* ---------- cards & buttons ---------- */
+.card{background:var(--card);border:1.5px solid var(--cardb);border-radius:var(--radius);padding:clamp(12px,2.4vw,20px);line-height:1.55}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.btn{background:linear-gradient(135deg,var(--orange),#ff7a3d);border:none;color:#241300;font-family:var(--font);font-weight:bold;border-radius:14px;padding:12px 22px;font-size:1rem;cursor:pointer;box-shadow:0 4px 16px rgba(255,158,44,.4);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.btn.big{font-size:1.15rem;padding:14px 30px}
+.btn.small{font-size:.88rem;padding:8px 14px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--cardb);box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,var(--red),#d63447);color:#fff}
+.tip{background:linear-gradient(135deg,rgba(79,214,255,.12),rgba(179,136,255,.12));border:1.5px dashed rgba(79,214,255,.5);border-radius:var(--radius);padding:12px 16px;line-height:1.55}
+.tip .bot{display:inline-block;font-size:1.5em;vertical-align:middle;margin-right:6px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.reveal{animation:popIn .35s ease both}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.hidden{display:none!important}
+/* ---------- cover ---------- */
+.cover-wrap{margin:auto;max-width:760px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.mascot{font-size:clamp(3rem,9vw,4.6rem);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(79,214,255,.6))}
+.cover-card{width:100%;text-align:left;display:flex;flex-direction:column;gap:12px}
+.count-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cbtn{width:38px;height:38px;border-radius:12px;border:none;font-size:1.3rem;font-weight:bold;cursor:pointer;color:#241300;background:linear-gradient(135deg,var(--cyan),#2f9dd8);font-family:var(--font)}
+.cbtn:disabled{opacity:.4;cursor:default}
+.name-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.name-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1.5px solid var(--cardb);border-radius:14px;padding:8px 10px}
+.name-row:focus-within{border-color:var(--orange)}
+.avatar{font-size:1.4em}
+.name-input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--ink);font-family:var(--font);font-size:1rem}
+.pill{display:inline-block;background:rgba(255,158,44,.15);border:1px solid rgba(255,158,44,.5);color:var(--orange2);border-radius:999px;padding:4px 12px;font-size:.82rem}
+/* ---------- apersepsi / tebak ---------- */
+.tebak{display:flex;flex-direction:column;gap:10px}
+/* ---------- tujuan ---------- */
+.obj{display:flex;gap:12px;align-items:flex-start}
+.objnum{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:1.1rem;color:#241300;background:linear-gradient(135deg,var(--gold),var(--orange))}
+/* ---------- ladder ---------- */
+.ladder{display:flex;flex-direction:column;gap:6px;max-width:560px;width:100%;margin:0 auto}
+.rung{display:flex;align-items:center;gap:10px;border:none;cursor:pointer;font-family:var(--font);color:#101020;font-weight:bold;border-radius:12px;padding:9px 14px;font-size:clamp(.85rem,2.6vw,1.05rem);background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 3px 10px rgba(0,0,0,.35);transition:transform .12s}
+.rung:hover{transform:scale(1.02)}
+.rung.sel{outline:3px solid #fff;outline-offset:2px}
+.r-sym{font-size:1.2em;min-width:46px}
+.r-name{flex:1;text-align:left}
+.r-mult{font-size:.78rem;color:rgba(0,0,0,.65);white-space:nowrap}
+.unit-info{margin-top:2px}
+.chipflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chipflow b{background:rgba(255,255,255,.1);border:1px solid var(--cardb);border-radius:8px;padding:3px 8px;font-size:.85rem}
+/* ---------- machine ---------- */
+.machine-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.machine input,.machine select{background:rgba(0,0,0,.35);border:1.5px solid var(--cardb);color:var(--ink);border-radius:12px;padding:10px 12px;font-family:var(--font);font-size:1rem;outline:none}
+.machine input{width:110px}
+.m-out{margin-top:10px;background:rgba(123,237,141,.1);border:1.5px solid rgba(123,237,141,.45);border-radius:12px;padding:10px 14px;line-height:1.6}
+/* ---------- latihan ---------- */
+.scorebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.scorebar .badge{background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.5);color:var(--gold);border-radius:999px;padding:5px 14px;font-weight:bold}
+.q-card{background:var(--card);border:1.5px solid var(--cardb);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.q-num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:bold;color:#241300;background:linear-gradient(135deg,var(--cyan),#2f9dd8)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}
+.opt{text-align:left;background:rgba(255,255,255,.05);border:1.5px solid var(--cardb);border-radius:12px;padding:10px 12px;color:var(--ink);font-family:var(--font);font-size:.95rem;cursor:pointer;line-height:1.4}
+.opt:hover{border-color:var(--orange)}
+.opt.sel{border-color:var(--cyan);background:rgba(79,214,255,.14);box-shadow:0 0 10px rgba(79,214,255,.25)}
+.opt.correct{border-color:var(--green);background:rgba(123,237,141,.18);font-weight:bold}
+.opt.wrong{border-color:var(--red);background:rgba(255,107,129,.16)}
+.opt:disabled{cursor:default;opacity:.9}
+.pembahasan{background:rgba(179,136,255,.1);border-left:4px solid var(--purple);border-radius:0 12px 12px 0;padding:10px 14px;line-height:1.6}
+.verdict{font-weight:bold}
+.verdict.ok{color:var(--green)}.verdict.no{color:var(--red)}
+/* ---------- cerita ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--cardb);color:var(--ink);border-radius:12px;padding:9px 14px;font-family:var(--font);cursor:pointer;font-size:.9rem}
+.tab.on{background:linear-gradient(135deg,var(--orange),#ff7a3d);color:#241300;font-weight:bold;border-color:transparent}
+.story{display:flex;flex-direction:column;gap:10px}
+.steps{display:grid;gap:8px}
+.step{display:flex;gap:10px;background:rgba(255,255,255,.05);border:1.5px solid var(--cardb);border-radius:12px;padding:10px 12px;animation:popIn .35s ease both}
+.stepnum{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),#7a4fe0);font-size:1.1em}
+/* ---------- kuis ---------- */
+.quiz-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qmeta{background:var(--card);border:1.5px solid var(--cardb);border-radius:12px;padding:8px 14px;font-weight:bold}
+.timer{background:rgba(0,0,0,.4);border:2px solid var(--cyan);border-radius:12px;padding:8px 16px;font-size:clamp(1.1rem,3.4vw,1.5rem);font-weight:bold;color:var(--cyan);box-shadow:0 0 14px rgba(79,214,255,.35);min-width:110px;text-align:center}
+.timer.low{border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.timer.flash{border-color:var(--green);color:var(--green)}
+.q-display{display:flex;flex-direction:column;gap:10px}
+.q-badge{align-self:flex-start;background:linear-gradient(135deg,var(--purple),#7a4fe0);color:#fff;border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:bold}
+.q-text{font-size:clamp(1.05rem,3vw,1.3rem);line-height:1.5}
+.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.qopt{background:rgba(255,255,255,.05);border:1.5px solid var(--cardb);border-radius:12px;padding:10px 12px;line-height:1.45}
+.qopt.correct{border-color:var(--green);background:rgba(123,237,141,.18);font-weight:bold;box-shadow:0 0 12px rgba(123,237,141,.3)}
+.panels{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.panel{background:var(--card);border:2px solid var(--c,var(--cardb));border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:8px}
+.panel.locked{opacity:.92;border-style:dashed;background:rgba(123,237,141,.07)}
+.p-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p-dot{width:14px;height:14px;border-radius:50%;background:var(--c,var(--cyan));flex:none}
+.p-status{font-size:.78rem;color:var(--sub);margin-left:auto}
+.panel.locked .p-status{color:var(--green)}
+.p-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pbtn{border:1.5px solid var(--cardb);background:rgba(255,255,255,.05);color:var(--ink);font-family:var(--font);font-weight:bold;font-size:1.05rem;border-radius:10px;padding:9px 0;cursor:pointer}
+.pbtn:hover{border-color:var(--c)}
+.pbtn.sel{background:var(--c);color:#101020;border-color:#fff;box-shadow:0 0 12px var(--c)}
+.pbtn:disabled{cursor:default;opacity:.55}
+.panel.locked .pbtn.sel{opacity:1}
+.r-key{background:rgba(123,237,141,.12);border:1.5px solid rgba(123,237,141,.5);border-radius:12px;padding:8px 12px}
+.r-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:10px;padding:7px 12px;line-height:1.4}
+.r-row.ok{border:1.5px solid rgba(123,237,141,.5)}
+.r-row.no{border:1.5px solid rgba(255,107,129,.5)}
+.resolve{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--sub);text-align:center;padding:30px 10px;line-height:1.7}
+/* ---------- hasil ---------- */
+.res-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.res-card{background:var(--card);border:2px solid var(--c,var(--cardb));border-radius:var(--radius);padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.medal{font-size:2.2rem}
+.res-score{font-size:2.4rem;font-weight:bold;color:var(--gold);text-shadow:0 0 14px rgba(255,209,102,.4)}
+.table-wrap{overflow-x:auto;border:1.5px solid var(--cardb);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.85rem}
+th,td{padding:7px 9px;text-align:center;border-bottom:1px solid rgba(255,255,255,.09)}
+thead th{background:rgba(255,158,44,.18);color:var(--gold);position:sticky;top:0}
+tbody th,.namecell{text-align:left;white-space:nowrap}
+.t-ok{color:var(--green);font-weight:bold}
+.t-no{color:var(--red)}
+.t-em{color:var(--sub)}
+/* ---------- refleksi / thanks ---------- */
+.emoji-btn,.chip,.starbtn{background:var(--card);border:1.5px solid var(--cardb);border-radius:14px;color:var(--ink);font-family:var(--font);cursor:pointer;padding:10px 16px;font-size:1.05rem;transition:transform .15s}
+.emoji-btn{font-size:1.7rem}
+.emoji-btn:hover,.chip:hover,.starbtn:hover{transform:scale(1.08)}
+.emoji-btn.on,.chip.on,.starbtn.on{border-color:var(--orange);background:rgba(255,158,44,.18);box-shadow:0 0 12px rgba(255,158,44,.35)}
+.stars-big{font-size:2rem;letter-spacing:6px}
+.fb{color:var(--gold);min-height:1.4em;line-height:1.5}
+.thanks-big{font-size:clamp(2rem,7vw,3.6rem);text-align:center;text-shadow:0 0 24px rgba(255,158,44,.5);line-height:1.2}
+.cf{position:fixed;top:-20px;z-index:50;border-radius:3px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg);opacity:.7}}
+/* ---------- modal & toast ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(4,6,18,.7);display:grid;place-items:center;padding:16px}
+.modal-card{background:#141b3d;border:1.5px solid var(--cardb);border-radius:var(--radius);padding:22px;max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:center;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:70;background:#141b3d;border:1.5px solid var(--orange);color:var(--ink);border-radius:999px;padding:10px 20px;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:popIn .25s ease both;max-width:90vw;text-align:center}
+.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (max-width:640px){
+  .brand span{display:none}
+  .dots{gap:4px}
+  .dot{width:9px;height:9px}
+  .p-btns{grid-template-columns:repeat(4,1fr)}
+  .slide{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="sky" id="sky">
+  <div class="planet p1"></div><div class="planet p2"></div><div class="planet p3"></div>
+  <div class="ring"></div>
+</div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">🚀 Petualangan <span>Konversi Panjang</span></div>
+    <div class="prog" id="prog">1/15</div>
+    <div class="dots" id="dots"></div>
+    <button class="iconbtn" id="btn-mute" title="Hidupkan/matikan suara">🔊 Suara</button>
+  </header>
+  <main class="main" id="deck">
+
+  <!-- ============ SLIDE 0 : COVER ============ -->
+  <section class="slide active" id="s0" data-title="Cover">
+    <div class="cover-wrap">
+      <div class="mascot">🤖</div>
+      <p class="kicker">✦ MATEMATIKA KELAS 3 SD ✦ SATUAN BAKU PANJANG ✦</p>
+      <h1 class="h1">Petualangan Konversi Panjang di Antariksa 🚀</h1>
+      <p class="lead center">Soal cerita operasi hitung campuran dan konversi satuan baku panjang, bersama Astronaut Uni 🧑‍🚀 dan Robot Unit 🤖</p>
+      <div class="card cover-card">
+        <h2 class="h2">👩‍🚀 Daftar Kadet Antariksa</h2>
+        <div class="count-ctl">
+          <span>Jumlah siswa:</span>
+          <button class="cbtn" id="dec" title="Kurangi siswa">−</button>
+          <b id="count-num" style="font-size:1.3rem;color:var(--gold)">2</b>
+          <button class="cbtn" id="inc" title="Tambah siswa">+</button>
+          <span class="small muted">(boleh 1–4 siswa)</span>
+        </div>
+        <div id="name-fields" class="name-grid"></div>
+        <p class="small muted">💡 Tulis nama siswa. Jika kosong, otomatis bernama Siswa 1, Siswa 2, dst.</p>
+        <button class="btn big" id="btn-start">Mulai Petualangan 🚀</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 1 : APERSEPSI ============ -->
+  <section class="slide" id="s1" data-title="Apersepsi">
+    <p class="kicker">✦ APERSEPSI ✦</p>
+    <h1 class="h1">Siap Berpetualang ke Planet Angkasa? 🪐</h1>
+    <p class="lead">Halo, kadet! Hari ini kita menemani <b>Astronaut Uni 🧑‍🚀</b> dan <b>Robot Unit 🤖</b> menyiapkan roket untuk menjelajahi Planet Angkasa. Sebelum terbang, Uni harus mengukur lintasan terbang, tali pengikat kargo, dan pita bendera. Semua benda diukur dengan <b>satuan baku panjang</b> agar hasilnya sama di mana pun kita berada!</p>
+    <div class="grid g2">
+      <div class="card">
+        <h2 class="h2">📏 Apa itu Satuan Baku?</h2>
+        <p><b>Satuan baku</b> adalah satuan ukuran yang sudah disepakati seluruh dunia, seperti <b>kilometer (km)</b>, <b>meter (m)</b>, dan <b>sentimeter (cm)</b>.</p>
+        <p style="margin-top:6px">Berbeda dengan <b>satuan tidak baku</b> seperti <i>jengkal, depa, dan langkah kaki</i> — hasilnya bisa berbeda-beda karena ukuran tubuh setiap orang tidak sama.</p>
+      </div>
+      <div class="card">
+        <h2 class="h2">💬 Ayo Diskusikan!</h2>
+        <ul style="margin-left:18px;line-height:1.9">
+          <li>Pernahkah kamu mengukur tinggi badan? Apa satuan yang dipakai?</li>
+          <li>Rambu jalan di pinggir jalan raya menuliskan "km 5". Apa artinya?</li>
+          <li>Coba tebak: kira-kira berapa cm tinggi badanmu?</li>
+        </ul>
+      </div>
+    </div>
+    <h2 class="h2">🔍 Pemanasan: Ayo Tebak Dulu!</h2>
+    <div class="grid g3">
+      <div class="card tebak">
+        <p><b>Tebakan 1.</b> Ibu mengukur kain dengan jengkal, lalu Kakak mengukur kain yang sama dengan jengkalnya juga. Apakah hasilnya pasti sama?</p>
+        <button class="btn small ghost reveal-btn">Lihat Jawaban 👀</button>
+        <div class="reveal hidden"><p>🔮 <b>Belum tentu!</b> Panjang jengkal setiap orang berbeda. Karena itu kita butuh <b>satuan baku</b> yang ukurannya pasti!</p></div>
+      </div>
+      <div class="card tebak">
+        <p><b>Tebakan 2.</b> Mana yang lebih panjang: jarak rumahmu ke sekolah, atau panjang pensilmu?</p>
+        <button class="btn small ghost reveal-btn">Lihat Jawaban 👀</button>
+        <div class="reveal hidden"><p>🔮 <b>Jarak rumah ke sekolah!</b> Karena sangat jauh, diukur dengan <b>km atau m</b>. Pensil pendek, cukup diukur dengan <b>cm</b>.</p></div>
+      </div>
+      <div class="card tebak">
+        <p><b>Tebakan 3.</b> Panjang satu jengkal tanganmu kira-kira sama dengan berapa cm?</p>
+        <button class="btn small ghost reveal-btn">Lihat Jawaban 👀</button>
+        <div class="reveal hidden"><p>🔮 Kira-kira <b>20 cm</b> (beda-beda tiap orang!). Nah, sekarang paham kan kenapa kita butuh satuan yang <b>pasti dan sama</b> untuk semua orang? 😄</p></div>
+      </div>
+    </div>
+    <div class="tip"><span class="bot">🤖</span><b>Robot Unit:</b> "Di planet angkasa, ukuran harus PASTI, kadet! Kalau salah hitung, roket bisa nyasar! 🛸 Mari kita pelajari satuan baku panjang!"</div>
+  </section>
+
+  <!-- ============ SLIDE 2 : TUJUAN ============ -->
+  <section class="slide" id="s2" data-title="Tujuan Pembelajaran">
+    <p class="kicker">✦ TUJUAN PEMBELAJARAN ✦</p>
+    <h1 class="h1">Misi Hari Ini 🎯</h1>
+    <p class="lead">Setelah mengikuti petualangan ini, kalian mampu:</p>
+    <div class="grid g2">
+      <div class="card obj"><div class="objnum">1</div><p><b>Menyebutkan satuan baku panjang</b> (km, hm, dam, m, dm, cm, mm) beserta urutannya pada <b>tangga konversi satuan panjang</b>.</p></div>
+      <div class="card obj"><div class="objnum">2</div><p><b>Mengubah (mengonversi) satuan panjang</b> ke satuan yang lebih besar atau lebih kecil dengan benar, misalnya 4 m menjadi cm.</p></div>
+      <div class="card obj"><div class="objnum">3</div><p><b>Menyelesaikan soal cerita operasi hitung campuran</b> (tambah, kurang, kali) yang melibatkan konversi satuan panjang.</p></div>
+      <div class="card obj"><div class="objnum">4</div><p><b>Belajar dengan percaya diri, teliti, dan gembira</b> saat mengerjakan latihan dan kuis bersama teman-teman.</p></div>
+    </div>
+    <div class="tip"><span class="bot">🤖</span><b>Robot Unit:</b> "Empat misi ini akan kita selesaikan bersama. Di akhir perjalanan ada <b>Kuis 20 Soal</b> yang seru dengan hadiah medali! 🏅"</div>
+  </section>
+
+  <!-- ============ SLIDE 3 : MATERI 1 TANGGA ============ -->
+  <section class="slide" id="s3" data-title="Materi 1: Tangga Konversi">
+    <p class="kicker">✦ MATERI 1 ✦</p>
+    <h1 class="h1">Tangga Konversi Satuan Baku Panjang 🪜</h1>
+    <p class="lead">Satuan baku panjang tersusun rapi seperti <b>tangga</b> dari yang paling besar sampai yang paling kecil. <b>Klik setiap anak tangga</b> untuk berkenalan dengan satuannya!</p>
+    <div class="ladder" id="ladder"></div>
+    <div class="card unit-info" id="unit-info"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h2 class="h2">📋 Tabel Konversi Penting</h2>
+        <ul style="margin-left:18px;line-height:2">
+          <li>1 km = 1.000 m &nbsp;(kilometer)</li>
+          <li>1 hm = 100 m &nbsp;&nbsp;(hektometer)</li>
+          <li>1 dam = 10 m &nbsp;&nbsp;&nbsp;(dekameter)</li>
+          <li>1 m = 100 cm = 1.000 mm &nbsp;(meter)</li>
+          <li>1 dm = 10 cm &nbsp;&nbsp;(desimeter)</li>
+          <li>1 cm = 10 mm &nbsp;&nbsp;(sentimeter)</li>
+        </ul>
+      </div>
+      <div class="tip" style="display:flex;flex-direction:column;justify-content:center;gap:8px">
+        <p><span class="bot">🤖</span><b>Robot Unit:</b> "Perhatikan anak tangganya ya!"</p>
+        <p>⬇️ Setiap <b>TURUN 1 tangga</b> ke satuan lebih kecil → nilainya <b>KALI 10</b>.</p>
+        <p>⬆️ Setiap <b>NAIK 1 tangga</b> ke satuan lebih besar → nilainya <b>BAGI 10</b>.</p>
+        <p>🌟 Makin ke <b>bawah</b> satuan makin <b>kecil</b>, makin ke <b>atas</b> satuan makin <b>besar</b>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 : LATIHAN 1 ============ -->
+  <section class="slide" id="s4" data-title="Latihan 1">
+    <p class="kicker">✦ LATIHAN MATERI 1 ✦</p>
+    <h1 class="h1">Latihan Tangga Konversi 🪜✨</h1>
+    <p class="lead">5 soal pilihan ganda. Pilih jawaban, lalu tekan <b>Cek Jawaban</b> — Robot Unit akan menjelaskannya untukmu!</p>
+    <div class="scorebar"><span class="badge" id="lat1-score">⭐ Skor: 0 benar (0 soal terjawab)</span></div>
+    <div id="lat1-mount" class="grid" style="gap:12px"></div>
+  </section>
+
+  <!-- ============ SLIDE 5 : MATERI 2 CARA KONVERSI ============ -->
+  <section class="slide" id="s5" data-title="Materi 2: Cara Konversi">
+    <p class="kicker">✦ MATERI 2 ✦</p>
+    <h1 class="h1">Cara Mengubah (Konversi) Satuan Panjang 🔄</h1>
+    <p class="lead">Mengubah satuan itu mudah jika mengingat tangga. Ada dua aturan emas berikut ini:</p>
+    <div class="grid g2">
+      <div class="card">
+        <h2 class="h2">⬇️ Turun Tangga = KALI</h2>
+        <p>Pindah ke satuan <b>lebih kecil</b> → <b>kali 10</b> setiap turun satu tangga.</p>
+        <div class="chipflow" style="margin-top:8px"><b>km</b> → ×10 → <b>hm</b> → ×10 → <b>dam</b> → ×10 → <b>m</b></div>
+      </div>
+      <div class="card">
+        <h2 class="h2">⬆️ Naik Tangga = BAGI</h2>
+        <p>Pindah ke satuan <b>lebih besar</b> → <b>bagi 10</b> setiap naik satu tangga.</p>
+        <div class="chipflow" style="margin-top:8px"><b>mm</b> → ÷10 → <b>cm</b> → ÷10 → <b>dm</b> → ÷10 → <b>m</b></div>
+      </div>
+    </div>
+    <h2 class="h2">🖍️ Contoh Cara Mengerjakan</h2>
+    <div class="grid g2">
+      <div class="card tebak"><p><b>Contoh 1:</b> 4 m = … cm</p><button class="btn small ghost reveal-btn">Lihat Cara 🔍</button><div class="reveal hidden"><p>m ke cm <b>turun 2 tangga</b> → kalikan 10 dua kali (× 10 × 10 = × 100).</p><p>4 × 100 = <b>400 cm</b> ✅</p></div></div>
+      <div class="card tebak"><p><b>Contoh 2:</b> 7.000 m = … km</p><button class="btn small ghost reveal-btn">Lihat Cara 🔍</button><div class="reveal hidden"><p>m ke km <b>naik 3 tangga</b> → bagi 10 tiga kali (÷ 10 × 3 = ÷ 1.000).</p><p>7.000 ÷ 1.000 = <b>7 km</b> ✅</p></div></div>
+      <div class="card tebak"><p><b>Contoh 3:</b> 3 m = … mm</p><button class="btn small ghost reveal-btn">Lihat Cara 🔍</button><div class="reveal hidden"><p>m ke mm <b>turun 3 tangga</b> → kali 10 tiga kali (× 10 × 3 = × 1.000).</p><p>3 × 1.000 = <b>3.000 mm</b> ✅</p></div></div>
+      <div class="card tebak"><p><b>Contoh 4:</b> 60 mm = … cm</p><button class="btn small ghost reveal-btn">Lihat Cara 🔍</button><div class="reveal hidden"><p>mm ke cm <b>naik 1 tangga</b> → bagi 10.</p><p>60 ÷ 10 = <b>6 cm</b> ✅</p></div></div>
+    </div>
+    <div class="card machine">
+      <h2 class="h2">⚙️ Mesin Konversi Robot Unit</h2>
+      <p class="small muted">Coba sendiri! Masukkan angka, pilih satuan awal dan satuan tujuan, lalu tekan Konversi!</p>
+      <div class="machine-row">
+        <input id="m-val" type="number" min="0" value="4" aria-label="angka">
+        <select id="m-from" aria-label="satuan awal"></select>
+        <span style="font-size:1.2em">➜</span>
+        <select id="m-to" aria-label="satuan tujuan"></select>
+        <button class="btn" id="m-go">Konversi! ⚙️</button>
+      </div>
+      <div id="m-out" class="m-out">Isi angka lalu tekan Konversi! 😊</div>
+    </div>
+    <div class="tip"><span class="bot">🤖</span><b>Robot Unit:</b> "Tangganya boleh dilompati! Dari m ke cm itu 2 tangga, jadi kali 10 dua kali = <b>kali 100</b>. Dari m ke km itu 3 tangga naik, jadi <b>bagi 1.000</b>!"</div>
+  </section>
+
+  <!-- ============ SLIDE 6 : LATIHAN 2 ============ -->
+  <section class="slide" id="s6" data-title="Latihan 2">
+    <p class="kicker">✦ LATIHAN MATERI 2 ✦</p>
+    <h1 class="h1">Latihan Cara Konversi 🔄✨</h1>
+    <p class="lead">5 soal pilihan ganda. Ingat: <b>turun tangga kali 10, naik tangga bagi 10</b>. Tekan Cek Jawaban untuk melihat pembahasannya!</p>
+    <div class="scorebar"><span class="badge" id="lat2-score">⭐ Skor: 0 benar (0 soal terjawab)</span></div>
+    <div id="lat2-mount" class="grid" style="gap:12px"></div>
+  </section>
+
+  <!-- ============ SLIDE 7 : MATERI 3 SOAL CERITA ============ -->
+  <section class="slide" id="s7" data-title="Materi 3: Soal Cerita">
+    <p class="kicker">✦ MATERI 3 ✦</p>
+    <h1 class="h1">Soal Cerita & Penyelesaiannya 📖</h1>
+    <p class="lead">Untuk soal cerita campuran, ikuti <b>4 langkah ajaib</b> Robot Unit:</p>
+    <div class="grid g3">
+      <div class="card obj"><div class="objnum">1</div><p><b>Pahami cerita.</b> Tentukan apa yang diketahui dan ditanya.</p></div>
+      <div class="card obj"><div class="objnum">2</div><p><b>Samakan satuan.</b> Ubah semua ke satuan yang sama dulu!</p></div>
+      <div class="card obj"><div class="objnum">3</div><p><b>Kerjakan hitungan.</b> Kali/bagi dulu, baru tambah/kurang.</p></div>
+      <div class="card obj"><div class="objnum">4</div><p><b>Tulis jawaban lengkap</b> dengan satuannya.</p></div>
+    </div>
+    <div class="tabs" id="cerita-tabs"></div>
+    <div id="cerita-mount"></div>
+  </section>
+
+  <!-- ============ SLIDE 8 : LATIHAN 3 ============ -->
+  <section class="slide" id="s8" data-title="Latihan 3">
+    <p class="kicker">✦ LATIHAN MATERI 3 ✦</p>
+    <h1 class="h1">Latihan Soal Cerita 📖✨</h1>
+    <p class="lead">5 soal cerita pilihan ganda. Ikuti 4 langkah ajaib, lalu tekan <b>Cek Jawaban</b>!</p>
+    <div class="scorebar"><span class="badge" id="lat3-score">⭐ Skor: 0 benar (0 soal terjawab)</span></div>
+    <div id="lat3-mount" class="grid" style="gap:12px"></div>
+  </section>
+
+  <!-- ============ SLIDE 9 : KUIS SETUP ============ -->
+  <section class="slide" id="s9" data-title="Kuis: Aturan & Waktu">
+    <p class="kicker">✦ LATIHAN BESAR ✦</p>
+    <h1 class="h1">Kuis 20 Soal Pilihan Ganda 🏆</h1>
+    <p class="lead">Saatnya uji keberanian, kadet! Semua siswa menjawab <b>bersamaan di satu layar</b>: setiap siswa memilih jawaban di panelnya sendiri, lalu menekan tombol <b>Simpan Jawaban</b>.</p>
+    <div class="card">
+      <h2 class="h2">⏱️ Atur Waktu Kuis (diisi tutor)</h2>
+      <div class="machine-row" style="margin-top:8px">
+        <label for="q-min" style="font-size:.95rem">Waktu total kuis:</label>
+        <input id="q-min" type="number" min="1" max="120" value="15" aria-label="waktu kuis dalam menit" style="background:rgba(0,0,0,.35);border:1.5px solid var(--cardb);color:var(--ink);border-radius:12px;padding:10px 12px;font-family:var(--font);font-size:1rem;width:90px">
+        <span>menit</span>
+      </div>
+      <p class="small muted" style="margin-top:8px">Waktu berlaku untuk <b>seluruh 20 soal</b>. Ada tombol <b>+15 detik</b> bila waktu kurang. Jika waktu habis atau semua siswa sudah menjawab, konfirmasi jawaban + pembahasan langsung muncul.</p>
+    </div>
+    <div class="card">
+      <h2 class="h2">👩‍🚀 Kadet yang Bertanding</h2>
+      <div id="setup-students" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2 class="h2">📜 Aturan Kuis</h2>
+      <ul style="margin-left:18px;line-height:1.9">
+        <li>20 soal pilihan ganda A–D, dijawab bergiliran per soal.</li>
+        <li>Setiap siswa memilih A/B/C/D di panelnya, lalu menekan <b>💾 Simpan Jawaban</b>.</li>
+        <li>Jika semua siswa sudah menyimpan, pembahasan langsung tampil.</li>
+        <li>Waktu habis? Soal terkunci, jawaban yang tersimpan saja yang dihitung.</li>
+        <li>Tutor bisa menekan <b>Akhiri Kuis</b> kapan saja untuk melihat hasil.</li>
+      </ul>
+    </div>
+    <button class="btn big" id="btn-quiz-start" style="align-self:center">Mulai Kuis Sekarang 🚦</button>
+  </section>
+
+  <!-- ============ SLIDE 10 : KUIS ============ -->
+  <section class="slide" id="s10" data-title="Kuis 20 Soal">
+    <div class="quiz-head">
+      <div class="qmeta">Soal <b id="q-cur">1</b>/<span id="q-total">20</span></div>
+      <div class="timer" id="q-timer">15:00</div>
+      <button class="btn small" id="btn-plus15">+15 detik ⏱️</button>
+      <button class="btn small danger" id="btn-end-quiz">Akhiri Kuis ⏹</button>
+    </div>
+    <div class="card q-display" id="q-display"></div>
+    <div class="panels" id="q-panels"></div>
+    <button class="btn" id="btn-save-all" style="align-self:center">💾 Simpan Semua Jawaban</button>
+    <div class="card resolve hidden" id="q-resolve">
+      <div id="resolve-title" style="font-size:1.05rem"></div>
+      <div id="resolve-students" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div id="resolve-exp"></div>
+      <button class="btn big" id="btn-next-q" style="align-self:center">Soal Berikutnya ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11 : HASIL ============ -->
+  <section class="slide" id="s11" data-title="Hasil Kuis">
+    <p class="kicker">✦ LAPORAN PETUALANGAN ✦</p>
+    <h1 class="h1">Hasil Pengerjaan Siswa 🏅</h1>
+    <p class="lead">Berikut hasil kuis setiap kadet antariksa. Tekan nomor soal untuk mengingat kembali!</p>
+    <div class="res-grid" id="res-grid"></div>
+    <div id="res-table"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn ghost" id="btn-retry">🔁 Ulangi Kuis</button>
+      <button class="btn" id="btn-to-kesimpulan">Lanjut ke Kesimpulan ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12 : KESIMPULAN ============ -->
+  <section class="slide" id="s12" data-title="Kesimpulan">
+    <p class="kicker">✦ KESIMPULAN ✦</p>
+    <h1 class="h1">Apa yang Sudah Kita Pelajari? 🌟</h1>
+    <div class="grid g2">
+      <div class="card"><h2 class="h2">🪜 Tangga Satuan Panjang</h2><p>Satuan baku panjang berurutan: <b>km – hm – dam – m – dm – cm – mm</b>. Dari yang paling besar (km) sampai paling kecil (mm).</p></div>
+      <div class="card"><h2 class="h2">✖️➗ Aturan Konversi</h2><p><b>Turun tangga dikali 10</b>, <b>naik tangga dibagi 10</b>. Tangganya bisa dilompati: m ke cm = × 100, m ke km = ÷ 1.000.</p></div>
+      <div class="card"><h2 class="h2">📖 Soal Cerita</h2><p>Ikuti 4 langkah: <b>pahami cerita → samakan satuan → kerjakan hitungan → tulis jawaban lengkap</b>. Kunci sukses: jangan lupa mengubah satuan dulu!</p></div>
+      <div class="card"><h2 class="h2">🧮 Operasi Hitung Campuran</h2><p>Kerjakan <b>perkalian/pembagian lebih dulu</b>, baru penjumlahan/pengurangan. Contoh: 300 − 2 × 50 = 300 − 100 = 200.</p></div>
+    </div>
+    <div class="tip"><span class="bot">🤖</span><b>Robot Unit:</b> "Satuan baku membuat ukuran PASTI dan SAMA di seluruh dunia. Kalau kalian sudah hafal tangganya, soal konversi mana pun bisa diatasi! Berapa 2 m dalam cm? Ya, 200 cm! 🎉"</div>
+  </section>
+
+  <!-- ============ SLIDE 13 : REFLEKSI ============ -->
+  <section class="slide" id="s13" data-title="Refleksi">
+    <p class="kicker">✦ REFLEKSI ✦</p>
+    <h1 class="h1">Ceritakan Petualanganmu Hari Ini 💭</h1>
+    <div class="card">
+      <h2 class="h2">1️⃣ Bagaimana perasaanmu belajar hari ini?</h2>
+      <div class="chipflow" style="margin-top:10px" id="refl-emoji">
+        <button class="emoji-btn" data-fb="Luar biasa! Semangatmu panas seperti mesin roket! 🚀🔥">😃</button>
+        <button class="emoji-btn" data-fb="Keren! Kalian sudah menjadi kadet yang gigih. 💪">🙂</button>
+        <button class="emoji-btn" data-fb="Tidak apa-apa! Ayo latihan lagi pelan-pelan, Robot Unit siap menemani. 🤖🤗">😕</button>
+      </div>
+      <p class="fb" id="fb-emoji"></p>
+    </div>
+    <div class="card">
+      <h2 class="h2">2️⃣ Bagian mana yang paling kamu sukai?</h2>
+      <div class="chipflow" style="margin-top:10px" id="refl-chips">
+        <button class="chip" data-fb="Tangga konversi memang keren! Turun ×10, naik ÷10. 🪜">Tangga Konversi 🪜</button>
+        <button class="chip" data-fb="Mesin konversi memang seru! Coba lagi di rumah ya. ⚙️">Mesin Konversi ⚙️</button>
+        <button class="chip" data-fb="Soal cerita membuat kita berpikir seperti detektif! 🔍">Soal Cerita 📖</button>
+        <button class="chip" data-fb="Kuis 20 soal! Adrenalin kalian luar biasa! 🏆">Kuis 20 Soal 🏆</button>
+      </div>
+      <p class="fb" id="fb-chip"></p>
+    </div>
+    <div class="card">
+      <h2 class="h2">3️⃣ Beri bintang untuk usahamu hari ini!</h2>
+      <div class="stars-big" id="refl-stars" style="margin-top:10px">
+        <button class="starbtn" data-n="1">⭐</button><button class="starbtn" data-n="2">⭐</button><button class="starbtn" data-n="3">⭐</button><button class="starbtn" data-n="4">⭐</button><button class="starbtn" data-n="5">⭐</button>
+      </div>
+      <p class="fb" id="fb-star"></p>
+    </div>
+    <div class="tip"><span class="bot">🤖</span><b>Robot Unit:</b> "Refleksi membuat kita makin pintar. Besok kita akan berpetualang dengan satuan berat — kilogram menanti! ⚖️"</div>
+  </section>
+
+  <!-- ============ SLIDE 14 : THANK YOU ============ -->
+  <section class="slide" id="s14" data-title="Thank You">
+    <div class="cover-wrap">
+      <div class="mascot">🚀</div>
+      <h1 class="h1 thanks-big">Thank You for Today! 🌟</h1>
+      <p class="lead center">Kalian adalah kadet antariksa yang hebat! Satuan baku panjang kini ada di tangan kalian — sampai jumpa di petualangan mengukur berikutnya! 🪐✨</p>
+      <div class="tip center" style="max-width:560px"><span class="bot">🤖</span><b>Robot Unit:</b> "Terima kasih, kadet! Jangan lupa: turun tangga ×10, naik tangga ÷10!"</div>
+      <button class="btn big" id="btn-restart">🔁 Mulai Lagi dari Awal</button>
+    </div>
+  </section>
+
+  </main>
+  <footer class="navbar">
+    <button class="navbtn" id="btn-prev">◀ Mundur</button>
+    <span class="small muted" id="slide-name">Cover</span>
+    <button class="navbtn" id="btn-next">Maju ▶</button>
+  </footer>
+</div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <p id="modal-text"></p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn danger" id="modal-yes">Ya, lanjutkan</button>
+      <button class="btn ghost" id="modal-no">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA SOAL ================= */
+const DATA = /*DATA-START*/{
+"lat1":[
+ {"q":"Satuan panjang yang paling besar di tangga konversi adalah ...","opts":["meter","kilometer","sentimeter","milimeter"],"a":1,"exp":"Urutan tangga dari yang terbesar: km → hm → dam → m → dm → cm → mm. Kilometer (km) berada di paling atas, jadi paling besar!"},
+ {"q":"1 km = ... m","opts":["10","100","1.000","10.000"],"a":2,"exp":"Dari km turun 3 tangga ke m: 10 × 10 × 10 = 1.000. Jadi 1 km = 1.000 m."},
+ {"q":"1 m = ... cm","opts":["10","100","1.000","10.000"],"a":1,"exp":"Dari m turun 2 tangga ke cm: 10 × 10 = 100. Jadi 1 m = 100 cm."},
+ {"q":"Urutan satuan dari yang paling kecil ke paling besar adalah ...","opts":["mm – cm – dm – m","cm – mm – m – dm","m – dm – cm – mm","dm – cm – mm – m"],"a":0,"exp":"Dari kecil ke besar: milimeter → sentimeter → desimeter → meter. Ingat, mm adalah yang paling kecil!"},
+ {"q":"1 dm = ... mm","opts":["10","100","1.000","10.000"],"a":1,"exp":"Dari dm turun 2 tangga ke mm (dm → cm → mm): 10 × 10 = 100. Jadi 1 dm = 100 mm."}
+],
+"lat2":[
+ {"q":"7 m = ... dm","opts":["7","70","700","7.000"],"a":1,"exp":"m ke dm turun 1 tangga → dikali 10. 7 × 10 = 70 dm."},
+ {"q":"6.000 m = ... km","opts":["6","60","600","6.000"],"a":0,"exp":"m ke km naik 3 tangga → dibagi 1.000. 6.000 ÷ 1.000 = 6 km."},
+ {"q":"12 cm = ... mm","opts":["12","120","1.200","102"],"a":1,"exp":"cm ke mm turun 1 tangga → dikali 10. 12 × 10 = 120 mm."},
+ {"q":"40 dm = ... m","opts":["4","40","400","4.000"],"a":0,"exp":"dm ke m naik 1 tangga → dibagi 10. 40 ÷ 10 = 4 m."},
+ {"q":"5 km 200 m = ... m","opts":["520","5.200","52.000","7.000"],"a":1,"exp":"5 km = 5 × 1.000 = 5.000 m. Lalu 5.000 + 200 = 5.200 m."}
+],
+"lat3":[
+ {"q":"Tali Ali sepanjang 1 m 30 cm. Tali Budi sepanjang 85 cm. Jumlah panjang tali mereka adalah ...","opts":["115 cm","215 cm","2.150 cm","125 cm"],"a":1,"exp":"Ubah dulu ke satuan sama: 1 m 30 cm = 130 cm. Lalu 130 + 85 = 215 cm."},
+ {"q":"Roket mainan Uni terbang 3 km, lalu terbang lagi 250 m. Jarak seluruh perjalanan roket adalah ...","opts":["325 m","3.250 m","30.250 m","530 m"],"a":1,"exp":"3 km = 3 × 1.000 = 3.000 m. Lalu 3.000 + 250 = 3.250 m."},
+ {"q":"Pita sepanjang 4 m dipotong menjadi 3 potong sama panjang, masing-masing 50 cm. Sisa pita adalah ...","opts":["150 cm","200 cm","250 cm","350 cm"],"a":2,"exp":"4 m = 400 cm. Potongan: 3 × 50 = 150 cm (perkalian dulu!). Sisa: 400 − 150 = 250 cm."},
+ {"q":"Jarak rumah Rara ke sekolah 2.000 m. Jarak sekolah ke perpustakaan 1 km. Jumlah seluruh jarak adalah ...","opts":["3 km","2 km","21 km","12 km"],"a":0,"exp":"2.000 m = 2.000 ÷ 1.000 = 2 km. Lalu 2 km + 1 km = 3 km."},
+ {"q":"Panjang 2 kertas masing-masing 50 cm, ditambah kertas panjang 1 m. Panjang seluruhnya adalah ...","opts":["150 cm","200 cm","250 cm","151 cm"],"a":1,"exp":"Kerjakan perkalian dulu: 2 × 50 = 100 cm. Lalu 1 m = 100 cm. 100 + 100 = 200 cm."}
+],
+"kuis":[
+ {"q":"4 km = ... m","opts":["40 m","400 m","4.000 m","40.000 m"],"a":2,"exp":"km ke m turun 3 tangga → kali 1.000. 4 × 1.000 = 4.000 m."},
+ {"q":"300 cm = ... m","opts":["30 m","3 m","300 m","3.000 m"],"a":1,"exp":"cm ke m naik 2 tangga → bagi 100. 300 ÷ 100 = 3 m."},
+ {"q":"1 m = ... mm","opts":["10 mm","100 mm","1.000 mm","10.000 mm"],"a":2,"exp":"m ke mm turun 3 tangga: 10 × 10 × 10 = 1.000. Jadi 1 m = 1.000 mm."},
+ {"q":"8 dm = ... cm","opts":["8 cm","80 cm","800 cm","8.000 cm"],"a":1,"exp":"dm ke cm turun 1 tangga → kali 10. 8 × 10 = 80 cm."},
+ {"q":"7.000 m = ... km","opts":["7 km","70 km","700 km","7.000 km"],"a":0,"exp":"m ke km naik 3 tangga → bagi 1.000. 7.000 ÷ 1.000 = 7 km."},
+ {"q":"2 m 50 cm = ... cm","opts":["52 cm","205 cm","250 cm","2.500 cm"],"a":2,"exp":"2 m = 200 cm. Lalu 200 + 50 = 250 cm."},
+ {"q":"Satuan yang berada di antara hm dan dam pada tangga konversi adalah ...","opts":["kilometer (km)","meter (m)","desimeter (dm)","milimeter (mm)"],"a":1,"exp":"Urutan tangga: km – hm – dam – m – dm – cm – mm. Di antara hm dan dam ada meter (m)."},
+ {"q":"Roket Uni terbang 2 km, lalu terbang lagi 300 m. Jarak seluruhnya adalah ...","opts":["230 m","2.300 m","23.000 m","320 m"],"a":1,"exp":"2 km = 2.000 m. Lalu 2.000 + 300 = 2.300 m."},
+ {"q":"Tali layangan sepanjang 450 cm terpotong 150 cm. Sisa tali adalah ...","opts":["200 cm","300 cm","400 cm","600 cm"],"a":1,"exp":"450 − 150 = 300 cm. Sama dengan 3 m lho!"},
+ {"q":"Penggaris Uni panjang 30 cm. Penggaris temannya 200 mm. Selisih panjang keduanya adalah ...","opts":["5 cm","10 cm","15 cm","20 cm"],"a":1,"exp":"200 mm = 200 ÷ 10 = 20 cm. Lalu 30 − 20 = 10 cm."},
+ {"q":"Kain dipotong menjadi 3 bagian sama panjang, masing-masing 2 m. Panjang seluruh kain adalah ...","opts":["60 cm","600 cm","6.000 cm","320 cm"],"a":1,"exp":"3 × 2 = 6 m. Lalu 6 m = 6 × 100 = 600 cm."},
+ {"q":"Pita sepanjang 5 m dipotong 2 potong @ 75 cm. Sisa pita adalah ...","opts":["250 cm","350 cm","425 cm","650 cm"],"a":1,"exp":"Potongan: 2 × 75 = 150 cm. 5 m = 500 cm. Sisa: 500 − 150 = 350 cm."},
+ {"q":"1 km − 250 m = ... m","opts":["650 m","750 m","850 m","975 m"],"a":1,"exp":"1 km = 1.000 m. Lalu 1.000 − 250 = 750 m."},
+ {"q":"Tinggi menara 45 m. Tinggi gedung 4.500 cm. Bandingkan keduanya ...","opts":["Menara lebih tinggi","Gedung lebih tinggi","Sama tinggi","Tidak dapat dibandingkan"],"a":2,"exp":"4.500 cm = 4.500 ÷ 100 = 45 m. Jadi keduanya sama tinggi!"},
+ {"q":"Jarak stasiun ke Kota A 3 km 400 m. Jarak stasiun ke Kota B 5 km. Selisih kedua jarak adalah ...","opts":["1.060 m","1.600 m","2.600 m","8.400 m"],"a":1,"exp":"3 km 400 m = 3.400 m dan 5 km = 5.000 m. Selisih: 5.000 − 3.400 = 1.600 m."},
+ {"q":"Setiap hari Uni berlatih terbang sejauh 2 km 500 m. Jarak terbang Uni selama 4 hari adalah ...","opts":["10 km","100 km","1.000 km","40 km"],"a":0,"exp":"2 km 500 m = 2.500 m. 2.500 × 4 = 10.000 m = 10.000 ÷ 1.000 = 10 km."},
+ {"q":"Seekor semut berjalan 40 mm, lalu berjalan lagi 6 cm. Jarak seluruhnya adalah ...","opts":["10 cm","46 cm","100 cm","64 cm"],"a":0,"exp":"40 mm = 40 ÷ 10 = 4 cm. Lalu 4 + 6 = 10 cm."},
+ {"q":"(2 × 300 cm) + 1 m = ... cm","opts":["302 cm","601 cm","700 cm","900 cm"],"a":2,"exp":"Kerjakan perkalian dulu: 2 × 300 = 600. Lalu 1 m = 100 cm. 600 + 100 = 700 cm."},
+ {"q":"Rel roket sepanjang 5 km. Sudah terpasang 3.200 m. Rel yang belum terpasang adalah ...","opts":["1.080 m","1.800 m","2.800 m","8.200 m"],"a":1,"exp":"5 km = 5.000 m. Lalu 5.000 − 3.200 = 1.800 m."},
+ {"q":"Pita merah 2 m digabung dengan 3 potong pita biru @ 40 cm. Panjang seluruh pita adalah ...","opts":["60 cm","230 cm","320 cm","420 cm"],"a":2,"exp":"2 m = 200 cm. Perkalian dulu: 3 × 40 = 120 cm. Lalu 200 + 120 = 320 cm."}
+]
+}/*DATA-END*/;
+
+/* ================= DATA LAIN ================= */
+const UNITS=[
+ {n:"kilometer",s:"km",f:1000,use:"jarak antarkota 🏙️",fact:"1 km = 1.000 m = 100.000 cm"},
+ {n:"hektometer",s:"hm",f:100,use:"panjang lapangan besar 🏟️",fact:"1 hm = 100 m"},
+ {n:"dekameter",s:"dam",f:10,use:"tinggi gedung 3 lantai 🏢",fact:"1 dam = 10 m"},
+ {n:"meter",s:"m",f:1,use:"tinggi pintu rumah 🚪",fact:"1 m = 100 cm = 1.000 mm"},
+ {n:"desimeter",s:"dm",f:0.1,use:"lebar cangkir ☕",fact:"10 dm = 1 m; 1 dm = 10 cm"},
+ {n:"sentimeter",s:"cm",f:0.01,use:"panjang pensil ✏️",fact:"100 cm = 1 m; 1 cm = 10 mm"},
+ {n:"milimeter",s:"mm",f:0.001,use:"tebal koin 🪙",fact:"10 mm = 1 cm; 1.000 mm = 1 m"}
+];
+const LADDER_COLORS=[["#ff9e2c","#ffcf8a"],["#ffd166","#fff0b8"],["#7bed8d","#c9ffd4"],["#4fd6ff","#bdeaff"],["#b388ff","#e3d0ff"],["#ff7eb3","#ffd0e4"],["#ff8f6b","#ffd2bf"]];
+const COLORS=["#4fd6ff","#ff7eb3","#7bed8d","#b388ff"];
+const AVATARS=["🧑‍🚀","👩‍🚀","👨‍🚀","👽"];
+const SLIDES_TITLES=["Cover","Apersepsi","Tujuan","Materi 1: Tangga","Latihan 1","Materi 2: Cara Konversi","Latihan 2","Materi 3: Soal Cerita","Latihan 3","Kuis: Aturan & Waktu","Kuis 20 Soal","Hasil Kuis","Kesimpulan","Refleksi","Thank You"];
+
+const CERITA=[
+ {title:"Contoh 1 · Total Jarak Roket",icon:"🚀",
+  story:"Astronaut Uni terbang mengelilingi planet. Ia sudah menempuh 2 km, lalu terbang lagi 500 m. Berapa meter jarak yang sudah ditempuh Uni?",
+  steps:[["🧠 Pahami","Diketahui: jarak 2 km dan 500 m. Ditanya: jumlah jarak dalam meter."],
+         ["🔄 Ubah Satuan","Samakan satuan dulu! 2 km = 2 × 1.000 = 2.000 m."],
+         ["✏️ Hitung","2.000 + 500 = 2.500 m."],
+         ["✅ Jawab","Jadi, jarak yang sudah ditempuh Uni adalah 2.500 m."]]},
+ {title:"Contoh 2 · Tali Layangan Terpotong",icon:"🪁",
+  story:"Tali layangan Mila panjangnya 350 cm. Tali terpotong 150 cm karena tersangkut di pohon. Berapa cm sisa tali Mila? Berapa meter sisa tali itu?",
+  steps:[["🧠 Pahami","Diketahui: tali 350 cm, terpotong 150 cm. Ditanya: sisa tali dalam cm dan m."],
+         ["🔄 Ubah Satuan","Satuan sudah sama-sama cm, jadi langsung dihitung."],
+         ["✏️ Hitung","350 − 150 = 200 cm."],
+         ["✅ Jawab","Sisa tali 200 cm. Karena 1 m = 100 cm, maka 200 cm = 200 ÷ 100 = 2 m. Jadi sisa tali Mila 200 cm atau 2 m."]]},
+ {title:"Contoh 3 · Sisa Pita Bu Guru",icon:"🎀",
+  story:"Ibu memiliki pita sepanjang 3 m. Pita dipotong menjadi 2 potong sama panjang, masing-masing 50 cm, untuk hiasan kelas. Berapa cm sisa pita Ibu?",
+  steps:[["🧠 Pahami","Diketahui: pita 3 m, dipotong 2 potong @ 50 cm. Ditanya: sisa pita dalam cm."],
+         ["🔄 Ubah Satuan","3 m = 3 × 100 = 300 cm."],
+         ["✏️ Hitung","Panjang potongan: 2 × 50 = 100 cm (kerjakan perkalian dulu!). Sisa: 300 − 100 = 200 cm."],
+         ["✅ Jawab","Jadi, sisa pita Ibu adalah 200 cm (2 m)."]]}
+];
+
+/* ================= STATE ================= */
+const S={idx:0,started:false,students:[],muted:false};
+const LAT_STATE={lat1:{done:0,ok:0},lat2:{done:0,ok:0},lat3:{done:0,ok:0}};
+let Q=null;
+const NSLIDE=15;
+
+/* ================= UTIL ================= */
+const byId=id=>document.getElementById(id);
+function fmt(n){return new Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format(n);}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+let toastT=null;
+function toast(msg){let t=byId('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2400);}
+let modalCb=null;
+function confirmModal(text,cb){byId('modal-text').textContent=text;modalCb=cb;byId('modal').classList.remove('hidden');}
+
+/* ================= SUARA ================= */
+let AC=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('no audio');AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,type,g,delay,slideTo){
+  if(S.muted)return;
+  try{const c=ac(),o=c.createOscillator(),v=c.createGain(),t0=c.currentTime+(delay||0);
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+d);
+  v.gain.setValueAtTime(g||0.15,t0);v.gain.exponentialRampToValueAtTime(0.001,t0+d);
+  o.connect(v);v.connect(c.destination);o.start(t0);o.stop(t0+d+0.05);}catch(e){}
+}
+const SND={
+  click:()=>tone(500,0.08,'triangle',0.12),
+  select:()=>tone(700,0.07,'triangle',0.12),
+  correct:()=>{tone(523,0.12,'sine',0.18);tone(784,0.2,'sine',0.18,0.12);},
+  wrong:()=>tone(180,0.3,'sawtooth',0.14),
+  tick:()=>tone(900,0.05,'square',0.07),
+  whoosh:()=>tone(280,0.22,'sine',0.15,0,900),
+  plus:()=>tone(400,0.16,'sine',0.15,0,820),
+  fanfare:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,0.22,'sine',0.18,i*0.15));}
+};
+
+/* ================= BINTANG & KONFETI ================= */
+function buildStars(){
+  const sky=byId('sky');
+  for(let i=0;i<110;i++){
+    const st=document.createElement('span');st.className='star';
+    const sz=Math.random()*2.2+1;
+    st.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    sky.appendChild(st);
+  }
+}
+function burst(n){
+  const colors=['#ff9e2c','#ffd166','#4fd6ff','#7bed8d','#ff7eb3','#b388ff'];
+  for(let i=0;i<(n||60);i++){
+    const cf=document.createElement('span');cf.className='cf';
+    cf.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*7}px;height:${8+Math.random()*10}px;background:${colors[i%colors.length]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${Math.random()*0.8}s`;
+    document.body.appendChild(cf);
+    setTimeout(()=>cf.remove(),5200);
+  }
+}
+</script>
+
+<script>
+/* ================= NAVIGASI ================= */
+function goSlide(i){
+  if(i<0||i>=NSLIDE)return;
+  document.querySelectorAll('.slide').forEach((sl,k)=>sl.classList.toggle('active',k===i));
+  S.idx=i;
+  byId('prog').textContent=(i+1)+'/'+NSLIDE;
+  byId('slide-name').textContent=SLIDES_TITLES[i];
+  document.querySelectorAll('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));
+  byId('btn-prev').disabled=(i===0);
+  byId('btn-next').disabled=(i===NSLIDE-1);
+  if(i===10)ensureQuizView();
+  if(i===11)renderResultsIfNeeded();
+  if(i===14)burst(70);
+  SND.whoosh();
+}
+function ensureQuizView(){
+  if(!Q){
+    byId('q-display').innerHTML='<div class="empty">🚦 Kuis belum dimulai.<br>Buka slide <b>“Kuis: Aturan & Waktu”</b>, atur waktu, lalu tekan <b>Mulai Kuis Sekarang</b> ya!</div>';
+    byId('q-panels').innerHTML='';
+    byId('btn-save-all').classList.add('hidden');
+    byId('q-resolve').classList.add('hidden');
+    byId('q-timer').textContent='--:--';
+    byId('q-cur').textContent='-';byId('q-total').textContent='20';
+  }
+}
+function renderResultsIfNeeded(){ if(Q&&Q.finished&&!Q.resultsShown){renderResults();} }
+function buildDots(){
+  const d=byId('dots');
+  for(let i=0;i<NSLIDE;i++){
+    const b=document.createElement('button');b.className='dot';b.title=SLIDES_TITLES[i];
+    b.addEventListener('click',()=>goSlide(i));
+    d.appendChild(b);
+  }
+}
+
+/* ================= COVER ================= */
+let count=2;
+const draft={};
+function renderNames(){
+  const f=byId('name-fields');f.innerHTML='';
+  for(let i=0;i<count;i++){
+    const row=document.createElement('div');row.className='name-row';
+    row.innerHTML=`<span class="avatar">${AVATARS[i]}</span><input class="name-input" maxlength="24" placeholder="Nama Siswa ${i+1}" value="${(draft[i]||'').replace(/"/g,'&quot;')}" aria-label="Nama siswa ${i+1}">`;
+    row.querySelector('input').addEventListener('input',e=>{draft[i]=e.target.value;});
+    f.appendChild(row);
+  }
+  byId('count-num').textContent=count;
+  byId('dec').disabled=count<=1;
+  byId('inc').disabled=count>=4;
+}
+function startFromCover(){
+  const names=[];
+  document.querySelectorAll('#name-fields input').forEach((inp,i)=>names.push(inp.value.trim()||('Siswa '+(i+1))));
+  S.students=names.map((n,i)=>({name:n,c:COLORS[i]}));
+  S.started=true;
+  updateSetupStudents();
+  goSlide(1);
+  SND.fanfare();
+  toast('Selamat datang, '+S.students.map(s=>s.name).join(', ')+'! 🎉');
+}
+function updateSetupStudents(){
+  const box=byId('setup-students');
+  if(!S.started||S.students.length===0){
+    box.innerHTML='<p class="small">⚠️ Nama siswa belum diisi. </p><button class="btn small" id="goto-cover" style="margin-top:8px">📝 Isi Nama Siswa di Slide Awal</button>';
+    byId('goto-cover').addEventListener('click',()=>goSlide(0));
+  }else{
+    box.innerHTML='<div class="chipflow">'+S.students.map((st,i)=>`<b style="border-color:${st.c};color:${st.c}">${AVATARS[i]} ${st.name}</b>`).join('')+'</div>';
+  }
+}
+
+/* ================= TANGGA ================= */
+function buildLadder(){
+  const L=byId('ladder');
+  L.innerHTML=UNITS.map((u,i)=>{
+    const mult=i<6?`<span class="r-mult">×10 ⬇</span>`:`<span class="r-mult">terkecil 🐜</span>`;
+    return `<button class="rung" data-i="${i}" style="background:linear-gradient(90deg,${LADDER_COLORS[i][0]},${LADDER_COLORS[i][1]})"><span class="r-sym">${u.s}</span><span class="r-name">${u.n}</span>${mult}</button>`;
+  }).join('');
+  L.addEventListener('click',e=>{const b=e.target.closest('.rung');if(b)showUnit(+b.dataset.i);});
+  showUnit(3);
+}
+function showUnit(i){
+  const u=UNITS[i];
+  document.querySelectorAll('#ladder .rung').forEach((r,k)=>r.classList.toggle('sel',k===i));
+  let arah;
+  if(i===3){arah='Meter adalah satuan di tengah tangga: 1 m = 100 cm = 1.000 mm.';}
+  else if(i<3){arah='Menuju meter: turun '+(3-i)+' tangga → 1 '+u.s+' = '+(10**(3-i))+' m.';}
+  else{arah='Menuju meter: naik '+(i-3)+' tangga → '+(10**(i-3))+' '+u.s+' = 1 m. Contoh: 1 m = '+(10**(i-3))+' '+u.s+'.';}
+  byId('unit-info').innerHTML=`<h3 class="h2">${u.n} (${u.s})</h3><p><b>${u.fact}</b></p><p>Contoh penggunaan: <b>${u.use}</b>.</p><p class="small muted">Posisi ke-${i+1} dari atas tangga. ${arah}</p>`;
+}
+
+/* ================= MESIN KONVERSI ================= */
+function buildMachine(){
+  const opts=UNITS.map((u,i)=>`<option value="${i}">${u.s}</option>`).join('');
+  byId('m-from').innerHTML=opts;byId('m-to').innerHTML=opts;
+  byId('m-from').value=3;byId('m-to').value=5;
+  byId('m-go').addEventListener('click',doConvert);
+}
+function doConvert(){
+  const v=parseFloat(byId('m-val').value);
+  if(isNaN(v)||v<0){toast('Masukkan angka yang benar ya! 😊');return;}
+  const i=+byId('m-from').value,j=+byId('m-to').value;
+  const a=UNITS[i],b=UNITS[j];
+  const res=v*a.f/b.f;
+  const n=Math.abs(i-j);
+  let cara;
+  if(n===0)cara=`Satuannya sama, tidak perlu diubah.`;
+  else if(i<j){const chain=Array(n).fill('× 10').join(' ');cara=`${a.s} ke ${b.s} <b>TURUN ${n} tangga</b> → kalikan 10 sebanyak ${n} kali (${chain}): <b>${fmt(v)} ${chain}</b>`;}
+  else{const chain=Array(n).fill('÷ 10').join(' ');cara=`${a.s} ke ${b.s} <b>NAIK ${n} tangga</b> → bagi 10 sebanyak ${n} kali (${chain}): <b>${fmt(v)} ${chain}</b>`;}
+  const resTxt=Number.isInteger(res)?fmt(res):'≈ '+fmt(res);
+  byId('m-out').innerHTML=`⚙️ ${fmt(v)} ${a.s} = <b style="color:var(--green);font-size:1.15em">${resTxt} ${b.s}</b><br><span class="small">${cara}</span>${Number.isInteger(res)?'':'<br><span class="small muted">Hasilnya pecahan — di kelas 3, biasanya soal dibuat agar hasilnya bulat ya! 😉</span>'}`;
+  SND.correct();
+}
+
+/* ================= REVEAL & TABS CERITA ================= */
+function bindReveals(){
+  document.querySelectorAll('.reveal-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const rv=btn.parentElement.querySelector('.reveal');
+      const open=!rv.classList.contains('hidden');
+      rv.classList.toggle('hidden',open);
+      btn.textContent=open?'Lihat Jawaban 👀':'Sembunyikan 🔙';
+      if(!open)SND.select();
+    });
+  });
+}
+let ceritaSel=0;
+function buildCerita(){
+  const tabs=byId('cerita-tabs');
+  tabs.innerHTML=CERITA.map((c,i)=>`<button class="tab ${i===0?'on':''}" data-i="${i}">${c.icon} ${c.title}</button>`).join('');
+  tabs.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)showCerita(+t.dataset.i);});
+  showCerita(0);
+}
+function showCerita(i){
+  ceritaSel=i;
+  document.querySelectorAll('#cerita-tabs .tab').forEach((t,k)=>t.classList.toggle('on',k===i));
+  const c=CERITA[i];
+  byId('cerita-mount').innerHTML=`<div class="card story"><h2 class="h2">${c.icon} ${c.title}</h2><p style="font-size:1.05rem;line-height:1.65">📘 ${c.story}</p><button class="btn" id="btn-steps">Tampilkan Penyelesaian 👀</button><div class="steps hidden" id="cerita-steps">${c.steps.map((s,k)=>`<div class="step" style="animation-delay:${k*0.12}s"><div class="stepnum">${s[0]}</div><p>${s[1]}</p></div>`).join('')}</div></div>`;
+  byId('btn-steps').addEventListener('click',e=>{
+    const st=byId('cerita-steps');
+    const open=!st.classList.contains('hidden');
+    st.classList.toggle('hidden',open);
+    e.target.textContent=open?'Tampilkan Penyelesaian 👀':'Sembunyikan Penyelesaian 🔙';
+    if(!open){SND.correct();st.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  });
+}
+</script>
+
+<script>
+/* ================= LATIHAN (15 SOAL PG) ================= */
+function buildLatihan(key,mountId,scoreId){
+  const mount=byId(mountId);
+  mount.innerHTML=DATA[key].map((q,qi)=>`
+    <div class="q-card" data-done="0">
+      <div class="q-head"><span class="q-num">${qi+1}</span><p style="line-height:1.55">${q.q}</p></div>
+      <div class="opts">${q.opts.map((o,oi)=>`<button class="opt" data-o="${oi}"><b>${'ABCD'[oi]}.</b> ${o}</button>`).join('')}</div>
+      <div><button class="btn small check-btn" disabled>Cek Jawaban 🔍</button></div>
+      <div class="pembahasan hidden"><span class="verdict"></span><p style="margin-top:6px"><b>🤖 Robot Unit:</b> ${q.exp}</p></div>
+    </div>`).join('');
+  mount.addEventListener('click',e=>{
+    const card=e.target.closest('.q-card');
+    if(!card||card.dataset.done==='1')return;
+    const opt=e.target.closest('.opt');
+    if(opt){
+      card.querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+      opt.classList.add('sel');
+      card.querySelector('.check-btn').disabled=false;
+      SND.select();
+      return;
+    }
+    if(e.target.closest('.check-btn')){
+      const sel=card.querySelector('.opt.sel');
+      if(!sel){toast('Pilih dulu salah satu jawaban ya! 😊');return;}
+      const qi=[...mount.children].indexOf(card);
+      const q=DATA[key][qi];
+      const chosen=+sel.dataset.o;
+      card.dataset.done='1';
+      card.querySelectorAll('.opt').forEach(b=>{
+        b.disabled=true;
+        if(+b.dataset.o===q.a)b.classList.add('correct');
+      });
+      sel.classList.add(chosen===q.a?'correct':'wrong');
+      const pv=card.querySelector('.verdict');
+      pv.textContent=chosen===q.a?'🎉 BENAR! Hebat, kadet!':'❌ BELUM TEPAT. Jawaban benar: '+'ABCD'[q.a]+'.';
+      pv.classList.add(chosen===q.a?'ok':'no');
+      card.querySelector('.check-btn').disabled=true;
+      card.querySelector('.pembahasan').classList.remove('hidden');
+      const st=LAT_STATE[key];st.done++;if(chosen===q.a)st.ok++;
+      byId(scoreId).textContent=`⭐ Skor: ${st.ok} benar (${st.done} soal terjawab)`;
+      chosen===q.a?SND.correct():SND.wrong();
+      if(st.done===DATA[key].length)toast(st.ok===5?'✨ Sempurna! Semua benar!':'Selesai! Skormu: '+st.ok+'/5. Coba hafalkan pembahasannya ya! 💪');
+      card.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+  });
+}
+
+/* ================= KUIS ================= */
+function startQuiz(){
+  const m=Math.max(1,Math.min(120,parseInt(byId('q-min').value)||15));
+  Q={total:m*60,remain:m*60,cur:0,timeup:false,finished:false,resultsShown:false,
+     answers:S.students.map(()=>Array(DATA.kuis.length).fill(null)),
+     picks:S.students.map(()=>null),locked:S.students.map(()=>false),
+     resolved:false,timer:null};
+  if(!S.started||S.students.length===0){
+    S.students=[{name:'Siswa 1',c:COLORS[0]},{name:'Siswa 2',c:COLORS[1]}];
+  }
+  goSlide(10);
+  renderQuizQ();
+  startTimer();
+  toast('Kuis dimulai! Semangat, kadet! 🚀');
+}
+function startTimer(){stopTimer();Q.timer=setInterval(tickTimer,1000);updateTimerView();}
+function stopTimer(){if(Q&&Q.timer){clearInterval(Q.timer);Q.timer=null;}}
+function tickTimer(){
+  if(!Q||Q.finished)return;
+  Q.remain--;
+  updateTimerView();
+  if(Q.remain<=10&&Q.remain>0)SND.tick();
+  if(Q.remain<=0){
+    Q.remain=0;updateTimerView();
+    if(!Q.resolved)resolveQ(true);
+    else if(!Q.finished)finishQuiz();
+  }
+}
+function updateTimerView(){
+  const t=byId('q-timer');
+  const m=Math.floor(Q.remain/60),s=Q.remain%60;
+  t.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  t.classList.toggle('low',Q.remain<=30&&Q.remain>0);
+}
+function renderQuizQ(){
+  Q.resolved=false;
+  Q.picks=S.students.map(()=>null);
+  Q.locked=S.students.map(()=>false);
+  byId('q-cur').textContent=Q.cur+1;
+  byId('q-total').textContent=DATA.kuis.length;
+  const q=DATA.kuis[Q.cur];
+  byId('q-display').innerHTML=`<div class="q-badge">Soal ${Q.cur+1} dari ${DATA.kuis.length}</div><p class="q-text">${q.q}</p><div class="qopts">${q.opts.map((o,i)=>`<div class="qopt" id="qopt-${i}"><b>${'ABCD'[i]}.</b> ${o}</div>`).join('')}</div>`;
+  byId('q-panels').innerHTML=S.students.map((st,i)=>`
+    <div class="panel" style="--c:${st.c}" id="panel-${i}">
+      <div class="p-head"><span class="p-dot"></span><b>${st.name}</b><span class="p-status" id="pstat-${i}">pilih jawaban…</span></div>
+      <div class="p-btns">${['A','B','C','D'].map((L,oi)=>`<button class="pbtn" data-s="${i}" data-o="${oi}">${L}</button>`).join('')}</div>
+      <button class="btn small p-simpan" data-s="${i}">💾 Simpan Jawaban</button>
+    </div>`).join('');
+  byId('q-resolve').classList.add('hidden');
+  byId('btn-save-all').classList.remove('hidden');
+  byId('btn-save-all').disabled=false;
+  byId('btn-next-q').textContent=(Q.cur===DATA.kuis.length-1||Q.timeup)?'Lihat Hasil Akhir 🏆':'Soal Berikutnya ▶';
+}
+function pickChoice(s,o){
+  if(Q.resolved||Q.finished||Q.locked[s])return;
+  Q.picks[s]=o;
+  document.querySelectorAll('#panel-'+s+' .pbtn').forEach(b=>b.classList.toggle('sel',+b.dataset.o===o));
+  SND.select();
+}
+function lockStudent(s){
+  if(!Q||Q.resolved||Q.finished||Q.locked[s])return;
+  if(Q.picks[s]==null){toast('Pilih dulu jawaban A–D di panel '+S.students[s].name+'!');shake(byId('panel-'+s));return;}
+  Q.locked[s]=true;
+  Q.answers[s][Q.cur]=Q.picks[s];
+  const p=byId('panel-'+s);
+  p.classList.add('locked');
+  p.querySelectorAll('.pbtn').forEach(b=>b.disabled=true);
+  p.querySelector('.p-simpan').disabled=true;
+  byId('pstat-'+s).textContent='tersimpan: '+'ABCD'[Q.picks[s]];
+  SND.click();
+  if(Q.locked.every(l=>l))resolveQ(false);
+}
+function saveAll(){
+  if(!Q||Q.resolved||Q.finished){toast('Tidak ada jawaban yang bisa disimpan sekarang.');return;}
+  let any=false;
+  S.students.forEach((st,i)=>{if(!Q.locked[i]&&Q.picks[i]!=null){lockStudent(i);any=true;}});
+  if(!any)toast('Minta setiap siswa memilih A–D dulu ya!');
+}
+function resolveQ(byTime){
+  if(Q.resolved)return;
+  Q.resolved=true;
+  const q=DATA.kuis[Q.cur];
+  q.opts.forEach((o,i)=>byId('qopt-'+i).classList.toggle('correct',i===q.a));
+  const rows=S.students.map((st,i)=>{
+    const a=Q.answers[i][Q.cur];
+    const cls=a==null?'':(a===q.a?'ok':'no');
+    const info=a==null?'⚪ tidak menjawab':('memilih <b>'+'ABCD'[a]+'</b> '+(a===q.a?'✅ benar':'❌ salah'));
+    return `<div class="r-row ${cls}"><span class="p-dot" style="--c:${st.c}"></span><b>${st.name}</b>&nbsp;— ${info}</div>`;
+  }).join('');
+  byId('resolve-title').innerHTML=byTime?'⏰ <b>Waktu habis!</b> Konfirmasi jawaban & pembahasan soal ini:':'🎉 <b>Semua kadet sudah menjawab!</b> Konfirmasi & pembahasan:';
+  byId('resolve-students').innerHTML=`<div class="r-key">🔑 Kunci jawaban: <b>${'ABCD'[q.a]}. ${q.opts[q.a]}</b></div>`+rows;
+  byId('resolve-exp').innerHTML=`<div class="pembahasan"><b>🤖 Robot Unit:</b> ${q.exp}</div>`;
+  byId('q-resolve').classList.remove('hidden');
+  byId('btn-save-all').classList.add('hidden');
+  document.querySelectorAll('#q-panels button').forEach(b=>b.disabled=true);
+  if(byTime){
+    Q.timeup=true;stopTimer();
+    byId('btn-next-q').textContent='Lihat Hasil Akhir 🏆';
+    SND.wrong();toast('⏰ Waktu kuis habis!');
+  }else{
+    const allOk=S.students.every((st,i)=>Q.answers[i][Q.cur]===q.a);
+    allOk?SND.correct():SND.wrong();
+  }
+  byId('q-resolve').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function nextQ(){
+  if(!Q){toast('Kuis belum dimulai.');return;}
+  if(!Q.resolved){toast('Selesaikan soal ini dulu ya! 😉');return;}
+  if(Q.timeup||Q.cur>=DATA.kuis.length-1){finishQuiz();return;}
+  Q.cur++;
+  renderQuizQ();
+  SND.whoosh();
+}
+function plus15(){
+  if(!Q||Q.finished){toast('Kuis belum berjalan, tidak bisa menambah waktu.');return;}
+  if(Q.timeup){toast('Waktu sudah habis — kuis berakhir.');return;}
+  Q.remain+=15;
+  updateTimerView();
+  const t=byId('q-timer');
+  t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),900);
+  SND.plus();
+  toast('+15 detik ditambahkan! ⏱️');
+}
+function finishQuiz(){
+  if(!Q||Q.finished)return;
+  Q.finished=true;
+  stopTimer();
+  goSlide(11);
+  renderResults();
+  SND.fanfare();
+}
+function endQuizNow(){
+  if(!Q){toast('Kuis belum dimulai — mulai dari slide aturan kuis ya!');return;}
+  if(Q.finished){goSlide(11);return;}
+  confirmModal('Akhiri kuis sekarang? Jawaban yang belum disimpan akan dianggap tidak dijawab.',()=>finishQuiz());
+}
+function retryQuiz(){
+  Q=null;
+  byId('res-grid').innerHTML='';
+  byId('res-table').innerHTML='';
+  goSlide(9);
+  toast('Kuis direset. Atur ulang waktu lalu mulai lagi! 🔁');
+}
+</script>
+
+<script>
+/* ================= HASIL ================= */
+function renderResults(){
+  Q.resultsShown=true;
+  const grid=byId('res-grid'),tbl=byId('res-table');
+  if(!Q){
+    grid.innerHTML='<div class="card">🚦 Kuis belum dikerjakan. Buka slide “Kuis: Aturan & Waktu” untuk memulai ya!</div>';
+    tbl.innerHTML='';
+    return;
+  }
+  const N=DATA.kuis.length;
+  const stats=S.students.map((st,i)=>{
+    let ok=0,no=0,em=0;
+    for(let k=0;k<N;k++){const a=Q.answers[i][k];if(a==null)em++;else if(a===DATA.kuis[k].a)ok++;else no++;}
+    return {st,ok,no,em,score:Math.round(ok/N*100),ans:Q.answers[i]};
+  });
+  const sorted=[...stats].sort((a,b)=>b.score-a.score);
+  const medals=['🥇','🥈','🥉'];
+  grid.innerHTML=stats.map(s=>{
+    const rank=sorted.indexOf(s);
+    return `<div class="res-card" style="--c:${s.st.c}"><div class="medal">${medals[rank]||'🎖️'}</div><h3>${s.st.name}</h3><div class="res-score">${s.score}</div><p class="small muted">skor (dari 100)</p><p class="small">✅ Benar: ${s.ok} &nbsp;❌ Salah: ${s.no} &nbsp;⚪ Kosong: ${s.em}</p></div>`;
+  }).join('');
+  tbl.innerHTML=`<div class="table-wrap"><table><thead><tr><th style="text-align:left">Kadet</th>${DATA.kuis.map((_,k)=>`<th title="Soal ${k+1}">${k+1}</th>`).join('')}<th>Skor</th></tr></thead><tbody>`+
+    stats.map(s=>`<tr><td class="namecell" style="border-left:4px solid ${s.st.c}">${s.st.name}</td>`+
+      s.ans.map((a,k)=>{const cls=a==null?'t-em':(a===DATA.kuis[k].a?'t-ok':'t-no');return `<td class="${cls}" title="Soal ${k+1}: ${DATA.kuis[k].q.replace(/"/g,'&quot;')}">${a==null?'–':(a===DATA.kuis[k].a?'✓':'✗')}</td>`;}).join('')+
+      `<td><b style="color:var(--gold)">${s.score}</b></td></tr>`).join('')+
+    `</tbody></table></div><p class="small muted">✓ benar &nbsp;·&nbsp; ✗ salah &nbsp;·&nbsp; – tidak dijawab &nbsp;·&nbsp; arahkan kursor ke nomor soal untuk membaca soalnya</p>`;
+  if(stats.some(s=>s.ok>0))burst(90);
+}
+
+/* ================= REFLEKSI ================= */
+function buildRefleksi(){
+  byId('refl-emoji').addEventListener('click',e=>{
+    const b=e.target.closest('.emoji-btn');if(!b)return;
+    document.querySelectorAll('#refl-emoji .emoji-btn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    byId('fb-emoji').textContent=b.dataset.fb;
+    SND.select();
+  });
+  byId('refl-chips').addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    document.querySelectorAll('#refl-chips .chip').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    byId('fb-chip').textContent='🧡 '+b.dataset.fb;
+    SND.select();
+  });
+  byId('refl-stars').addEventListener('click',e=>{
+    const b=e.target.closest('.starbtn');if(!b)return;
+    const n=+b.dataset.n;
+    document.querySelectorAll('#refl-stars .starbtn').forEach(x=>x.classList.toggle('on',+x.dataset.n<=n));
+    const msgs={1:'⭐ Terima kasih! Ayo besok coba lagi pelan-pelan, kamu pasti bisa!',
+      2:'⭐⭐ Bagus! Sedikit lagi latihan, kamu makin jago!',
+      3:'⭐⭐⭐ Keren! Pemahamanmu sudah bagus, pertahankan ya!',
+      4:'⭐⭐⭐⭐ Hebat sekali! Kamu kadet antariksa yang cakap!',
+      5:'⭐⭐⭐⭐⭐ LUAR BIASA! Kamu ahli konversi panjang! 🚀'};
+    byId('fb-star').textContent=msgs[n];
+    SND.fanfare();
+  });
+}
+
+/* ================= IKAT TOMBOL ================= */
+function bindEvents(){
+  byId('btn-prev').addEventListener('click',()=>goSlide(S.idx-1));
+  byId('btn-next').addEventListener('click',()=>goSlide(S.idx+1));
+  byId('btn-mute').addEventListener('click',()=>{
+    S.muted=!S.muted;
+    byId('btn-mute').textContent=S.muted?'🔇 Senyap':'🔊 Suara';
+    if(!S.muted)SND.click();
+  });
+  byId('dec').addEventListener('click',()=>{if(count>1){count--;renderNames();SND.click();}});
+  byId('inc').addEventListener('click',()=>{if(count<4){count++;renderNames();SND.click();}});
+  byId('btn-start').addEventListener('click',startFromCover);
+  byId('btn-quiz-start').addEventListener('click',startQuiz);
+  byId('btn-plus15').addEventListener('click',plus15);
+  byId('btn-end-quiz').addEventListener('click',endQuizNow);
+  byId('btn-save-all').addEventListener('click',saveAll);
+  byId('btn-next-q').addEventListener('click',nextQ);
+  byId('btn-retry').addEventListener('click',retryQuiz);
+  byId('btn-to-kesimpulan').addEventListener('click',()=>goSlide(12));
+  byId('btn-restart').addEventListener('click',()=>confirmModal('Mulai lagi dari awal? Semua nama, jawaban, dan hasil akan dihapus.',()=>location.reload()));
+  byId('modal-yes').addEventListener('click',()=>{byId('modal').classList.add('hidden');if(modalCb)modalCb();});
+  byId('modal-no').addEventListener('click',()=>byId('modal').classList.add('hidden'));
+  byId('q-panels').addEventListener('click',e=>{
+    const pb=e.target.closest('.pbtn');
+    if(pb)pickChoice(+pb.dataset.s,+pb.dataset.o);
+    const ps=e.target.closest('.p-simpan');
+    if(ps)lockStudent(+ps.dataset.s);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input,select,textarea'))return;
+    if(byId('modal').classList.contains('hidden')===false)return;
+    if(e.key==='ArrowRight')goSlide(S.idx+1);
+    if(e.key==='ArrowLeft')goSlide(S.idx-1);
+  });
+}
+
+/* ================= INIT ================= */
+buildStars();
+buildDots();
+renderNames();
+buildLadder();
+buildMachine();
+bindReveals();
+buildCerita();
+buildLatihan('lat1','lat1-mount','lat1-score');
+buildLatihan('lat2','lat2-mount','lat2-score');
+buildLatihan('lat3','lat3-mount','lat3-score');
+buildRefleksi();
+bindEvents();
+updateSetupStudents();
+byId('btn-prev').disabled=true;
+</script>
+</body>
+</html>
